@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>012 · 独立参考答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">六页课件</a><a href="homework.txt">作业</a><a href="answers.html">独立答案</a></nav><h1>第012节 · 独立参考答案</h1><p>自编解答，请先做作业。</p><h2>Q1</h2><p>输出为(n,1)；X是观察到的特征，y是目标，w与b是模型参数。广播按尾轴对齐，将(3,1)与(1,3)扩展为(3,3)，造成跨样本配对。知道每条样本一个输出时，把标签恢复为(3,1)，或让双方统一为(3,)。</p><p>L=Σ(ŷᵢ−yᵢ)²/(2n)，是默认mean归约MSE的一半。若残差为−1与1，先平均再平方得到0，实际半均方损失为0.5，正负抵消会掩盖误差。[1,2,3]的correction=0方差为2/3，sum(u²)的梯度为2u。低训练损失不能保证泛化，需独立数据评估。</p><h2>Q2 推导</h2><p>预测：1−2+2=1，3−0+2=5。残差为−1、2，半平方为0.5、2，平均1.25。Xᵀr/n=[(−1+6)/2,(−2+0)/2]ᵀ=[2.5,−1]ᵀ，偏置梯度(−1+2)/2=0.5。</p><p>错误交叉残差为[[-1,-2],[3,2]]，平方和18，除以元素数4再除以2得到2.25。</p><h2>完整独立代码</h2><pre>&quot;&quot;&quot;第012节自编独立答案。依赖torch&gt;=2.0，CPU float64。&quot;&quot;&quot;
+import torch
+
+torch.manual_seed(42)
+dtype = torch.float64
+X = torch.tensor([[1., 2.], [3., 0.]], dtype=dtype, device=&quot;cpu&quot;)
+w = torch.tensor([[1.], [-1.]], dtype=dtype, requires_grad=True)
+b = torch.tensor(2., dtype=dtype, requires_grad=True)
+y = torch.tensor([[2.], [3.]], dtype=dtype)
+pred = X @ w + b
+assert pred.shape == y.shape == (2, 1)
+r = pred - y
+per_example = r.square() / 2
+loss = per_example.mean()
+wrong = pred - y.reshape(-1)
+assert wrong.shape == (2, 2)
+wrong_loss = wrong.square().mean() / 2
+fixed = (pred - y.reshape(-1, 1)).square().mean() / 2
+assert torch.allclose(fixed, loss)
+loss.backward()
+assert torch.allclose(pred, torch.tensor([[1.], [5.]], dtype=dtype))
+assert torch.allclose(r, torch.tensor([[-1.], [2.]], dtype=dtype))
+assert torch.allclose(per_example, torch.tensor([[0.5], [2.]], dtype=dtype))
+assert loss.item() == 1.25 and wrong_loss.item() == 2.25
+assert torch.allclose(w.grad, X.T @ r.detach() / len(X))
+assert torch.allclose(w.grad, torch.tensor([[2.5], [-1.]], dtype=dtype))
+assert torch.allclose(b.grad, r.detach().mean()) and b.grad.item() == 0.5
+print(&quot;PyTorch&quot;, torch.__version__)
+print(&quot;predictions&quot;, pred.detach().tolist())
+print(&quot;per-example&quot;, per_example.detach().tolist(), &quot;loss&quot;, loss.item())
+print(&quot;wrong shape&quot;, tuple(wrong.shape), &quot;wrong loss&quot;, wrong_loss.item())
+print(&quot;w gradient&quot;, w.grad.tolist(), &quot;b gradient&quot;, b.grad.item())
+print(&quot;PASS&quot;)
+</pre><h2>误区与选做</h2><p>只用数值相等断言不够，应同时断言形状。不要对错误损失执行反向传播，也不要把训练损失的计算图detach。无参数squeeze可能在单样本情况下删掉样本轴。</p><p>选做：令w为(2,)，则X@w+b为(2,)；把y也变为(2,)后，两条预测与半均方损失不变，w梯度形状则为(2,)。向量约定与列向量约定都可用，关键是样本对应关系和约定一致。</p></main></body></html>

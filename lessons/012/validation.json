@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-29",
+  "python": "3.12.14",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "seed": 42,
+  "randomness": "All data and parameters deterministic; seed set for consistency.",
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells executed sequentially in two fresh Python processes; stdout equals standalone script; saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "row reductions, variance correction and quadratic autograd review",
+    "vectorized predictions equal per-row calculations",
+    "prediction/target shapes and per-example half squared losses",
+    "half MSE agrees with default mean-reduced MSE divided by two",
+    "intentional cross-sample broadcasting shape and wrong loss reproduced",
+    "label shape repair restores correct loss",
+    "autograd matches analytical weight and bias gradients",
+    "central finite differences independently confirm gradients",
+    "single-sample case retains (1,1) shape",
+    "independent homework answers and broadcast error verified"
+  ],
+  "half_squared_mean_loss": 0.125,
+  "wrong_broadcast_loss": 1.6805555555555556,
+  "html_links": "checked relative lesson links and source-notice reference",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 3,
+      "slides": 6
+    },
+    "slide_pages": 6
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu device cpu dtype torch.float64\nreview row sums [[3.0], [12.0]]\nreview gradient [2.0, 4.0]\npredictions [[2.5], [-0.5], [1.5]]\nresiduals [[-0.5], [-0.5], [-0.5]]\nper-example half squared loss [[0.125], [0.125], [0.125]]\nmean half squared loss 0.125 MSE 0.25\nwrong residual shape (3, 3)\nwrong loss 1.680555556 fixed loss 0.125\nw gradient [[-0.3333333333333333], [-0.3333333333333333]] b gradient -0.5\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\npredictions [[1.0], [5.0]]\nper-example [[0.5], [2.0]] loss 1.25\nwrong shape (2, 2) wrong loss 2.25\nw gradient [[2.5], [-1.0]] b gradient 0.5\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer.",
+  "visual_review": "Printed slide pages 3 and 5 reviewed; shape flow, code and broadcasting table fit on pages."
+}
