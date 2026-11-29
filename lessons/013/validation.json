@@ -1,0 +1,48 @@
+{
+  "date": "2026-11-30",
+  "python": "3.12.14",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "seed": 42,
+  "randomness": "Data and initialization deterministic; seed set for consistency.",
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells executed sequentially in two fresh Python processes; stdout equals standalone script; saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "initial analytical and autograd gradients -5 and -3",
+    "central finite differences independently confirm initial gradients",
+    "manual no_grad update preserves leaf parameters and clears old gradients",
+    "SGD organized in three minimal classes matches manual one-step update",
+    "all registered parameters connected to optimizer",
+    "additional second-step check verifies zero_grad prevents gradient accumulation; not an extra lesson delivery",
+    "parameter identities preserved through optimizer updates",
+    "single-sample shape remains (1,1)",
+    "shape guard rejects flat target to prevent cross-sample broadcasting",
+    "large learning rate counterexample yields 29.25",
+    "independent homework learning-rate 0.2 update verified"
+  ],
+  "learning_rate": 0.1,
+  "initial_loss": 5.0,
+  "updated_loss": 2.1825,
+  "new_weight": 0.5,
+  "new_bias": 0.30000000000000004,
+  "large_learning_rate_loss": 29.25,
+  "html_links": "relative lesson links checked; source-notice link preserved",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 3,
+      "slides": 6
+    },
+    "slide_pages": 6
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu device cpu dtype torch.float64\nbefore loss 5.0 grad w -5.0 grad b -3.0\nmanual update w 0.5 b 0.3 after loss 2.1825\nsame initial point, lr=1 loss 29.25\nclass update w 0.5 b 0.3\nclass losses 5.0 -> 2.1825\nregistered parameter shapes {'w': (1, 1), 'b': ()}\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\nnew parameters 1.0 0.6\npredictions [[1.6], [2.6]]\nloss 5.0 -> 0.53\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer.",
+  "visual_review": "Printed slide pages 2 and 4 reviewed; hand calculation, responsibility table and data flow fit on pages."
+}

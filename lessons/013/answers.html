@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>013 · 独立参考答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">六页课件</a><a href="homework.txt">作业</a><a href="answers.html">独立答案</a></nav><h1>第013节 · 独立参考答案</h1><p>自编解答，请先完成作业。</p><h2>Q1</h2><p>θ←θ−η∇L，梯度表示局部上升方向，沿反方向取适当小步可以降低光滑目标；有限步长过大可能越过较低区域。backward计算并累积梯度，step按梯度更新参数，zero_grad清理上步梯度。no_grad关闭求导记录，不清空grad。</p><p>Module保存注册参数、前向与损失并配置优化器；DataModule提供批次；Trainer协调执行顺序。本课使用全体两条数据，虽优化器名为SGD，却没有随机抽样过程。</p><h2>Q2 手算</h2><p>梯度仍为−5与−3。η=0.2给出w=0−0.2×(−5)=1，b=0−0.2×(−3)=0.6。新预测1.6、2.6，残差−0.4、−1.4，损失(0.16+1.96)/4=0.53。</p><h2>完整独立代码</h2><pre>&quot;&quot;&quot;第013节自编独立答案，torch&gt;=2.0，CPU float64。&quot;&quot;&quot;
+import torch
+from torch import nn
+
+torch.manual_seed(42)
+dtype = torch.float64
+X = torch.tensor([[1.], [2.]], dtype=dtype, device=&quot;cpu&quot;)
+y = torch.tensor([[2.], [4.]], dtype=dtype)
+lr = 0.2
+
+def loss_fn(pred):
+    assert pred.shape == y.shape == (2, 1)
+    return (pred-y).square().mean()/2
+
+w = torch.zeros((1, 1), dtype=dtype, requires_grad=True)
+b = torch.zeros((), dtype=dtype, requires_grad=True)
+old = loss_fn(X@w+b)
+old.backward()
+assert old.item() == 5.0 and w.grad.item() == -5.0 and b.grad.item() == -3.0
+with torch.no_grad():
+    w -= lr*w.grad
+    b -= lr*b.grad
+    direct = loss_fn(X@w+b)
+assert w.is_leaf and b.is_leaf and w.requires_grad and b.requires_grad
+w.grad = None
+b.grad = None
+
+class Regression(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.w = nn.Parameter(torch.zeros((1, 1), dtype=dtype))
+        self.b = nn.Parameter(torch.zeros((), dtype=dtype))
+    def forward(self, x):
+        return x@self.w+self.b
+
+model = Regression()
+optimizer = torch.optim.SGD(model.parameters(), lr=lr)
+optimizer.zero_grad(set_to_none=True)
+loss_fn(model(X)).backward()
+optimizer.step()
+with torch.no_grad():
+    pred = model(X)
+    updated = loss_fn(pred)
+assert torch.allclose(model.w, w) and torch.allclose(model.b, b)
+assert torch.allclose(updated, direct)
+assert abs(w.item()-1.0)&lt;1e-12 and abs(b.item()-0.6)&lt;1e-12
+assert torch.allclose(pred, torch.tensor([[1.6], [2.6]], dtype=dtype))
+assert abs(updated.item()-0.53)&lt;1e-12
+print(&quot;PyTorch&quot;, torch.__version__)
+print(&quot;new parameters&quot;, w.item(), round(b.item(), 9))
+print(&quot;predictions&quot;, pred.tolist())
+print(&quot;loss&quot;, old.item(), &quot;-&gt;&quot;, round(updated.item(), 9))
+print(&quot;PASS&quot;)
+</pre><h2>核对与选做</h2><p>数值用allclose或容差断言，避免0.6的浮点表示导致精确比较失败。更新后的正确预测保持(2,1)，模型参数通过nn.Parameter注册。loss使用均值，梯度已经包含1/n，不能再次平均。</p><p>选做η=1时，从零得到w=5、b=3，预测8、13，残差6、9，损失(36+81)/4=29.25。这里只能说明本例这个步长过大，不应把某一个学习率泛化到所有模型。</p></main></body></html>
