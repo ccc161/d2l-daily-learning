@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>014 · 独立参考答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">六页课件</a><a href="homework.txt">作业</a><a href="answers.html">独立答案</a></nav><h1>第014节 · 独立参考答案</h1><p>自编解答，请先完成作业。</p><h2>Q1</h2><p>真参数决定生成机制，待训练参数从数据估计。clean=Xw*+b*，y=clean+noise。把clean当训练标签会改变原定带噪观测问题，隐藏实际需要面对的噪声。</p><p>σ是标准差，σ²是方差。小样本噪声的平均值不必为0。epoch遍历一次训练数据，step更新一次参数；本课每轮只有一个全批次，所以3轮对应3次更新。</p><p>真参数预测下的有限样本半均方损失为mean(noise²)/2，它不必等于σ²/2，也不是训练集拟合损失的严格下界；有限样本拟合可能部分吸收噪声。三次更新不能证明恢复真参数。</p><h2>Q2 核对思路</h2><p>每次用相同独立种子重建X与z，控制比较条件。0.4z=2×0.2z，σ=0标签与clean相同。零初值下预测为0、r=−y，因此gw=Xᵀr/4，gb=mean(r)，新参数正好为负学习率乘梯度。</p><h2>完整独立代码</h2><pre>&quot;&quot;&quot;第014节自编独立答案。torch&gt;=2.0，CPU float64。&quot;&quot;&quot;
+import torch
+from torch import nn
+
+torch.manual_seed(7)
+dtype = torch.float64
+true_w = torch.tensor([[1.], [-2.]], dtype=dtype)
+def make(sigma):
+    X = torch.randn((4, 2), generator=torch.Generator().manual_seed(7), dtype=dtype)
+    z = torch.randn((4, 1), generator=torch.Generator().manual_seed(8), dtype=dtype)
+    clean = X @ true_w + 0.5
+    noise = sigma * z
+    return X, clean + noise, clean, noise
+
+X, y, clean, noise = make(0.2)
+assert X.shape == (4, 2) and y.shape == clean.shape == noise.shape == (4, 1)
+assert all(torch.equal(a,b) for a,b in zip(make(0.2),make(0.2)))
+X0,y0,c0,e0 = make(0)
+X4,y4,c4,e4 = make(0.4)
+assert torch.equal(X,X0) and torch.equal(X,X4)
+assert torch.equal(y0,c0) and torch.count_nonzero(e0).item()==0
+assert torch.allclose(e4,2*noise)
+assert torch.allclose(y4-c4,2*(y-clean))
+
+class Regression(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.w = nn.Parameter(torch.zeros((2,1),dtype=dtype))
+        self.b = nn.Parameter(torch.zeros((),dtype=dtype))
+    def forward(self,X):
+        return X@self.w+self.b
+
+model = Regression()
+opt = torch.optim.SGD(model.parameters(),lr=0.05)
+def loss_fn():
+    pred = model(X)
+    assert pred.shape==y.shape
+    return (pred-y).square().mean()/2
+
+r = -y
+manual_gw = X.T@r/4
+manual_gb = r.mean()
+opt.zero_grad(set_to_none=True)
+old = loss_fn()
+old.backward()
+assert torch.allclose(model.w.grad,manual_gw)
+assert torch.allclose(model.b.grad,manual_gb)
+opt.step()
+with torch.no_grad():
+    new = loss_fn()
+assert torch.allclose(model.w,-0.05*manual_gw)
+assert torch.allclose(model.b,-0.05*manual_gb)
+assert torch.allclose((clean-y).square().mean()/2,noise.square().mean()/2)
+print(&quot;PyTorch&quot;,torch.__version__)
+print(&quot;gradient&quot;,manual_gw.reshape(-1).tolist(),manual_gb.item())
+print(&quot;new parameters&quot;,model.w.detach().reshape(-1).tolist(),model.b.item())
+print(&quot;loss&quot;,old.item(),&quot;-&gt;&quot;,new.item())
+print(&quot;PASS&quot;)
+</pre><h2>选做与常见误区</h2><p>保留同一数据和模型，第二次更新前再次zero_grad，然后重新计算loss；确定性模型下，第二次before应与第一次after一致。不要重新生成数据或使用旧loss反向传播。</p><p>增加σ时若同时改变X或z，噪声倍增关系不再逐项成立。不要用torch.tensor([0])这样的整型参数做需要梯度的模型，也不要漏掉标签列形状。种子用于同环境复现，具体浮点输出以本机为准。</p></main></body></html>

@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-01",
+  "python": "3.12.14",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "feature_seed": 42,
+  "noise_seed": 43,
+  "sample_count": 8,
+  "epochs": 3,
+  "updates": 3,
+  "learning_rate": 0.05,
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells executed sequentially in two fresh Python processes; stdout equals standalone script; saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "seeded feature and noise generators reproduce exactly in current environment",
+    "label decomposition y=clean+noise and all shapes verified",
+    "zero noise gives exact clean labels",
+    "doubling sigma with fixed base draws doubles noise",
+    "true-parameter half MSE equals realized mean squared noise divided by two",
+    "three full-batch epoch/update records verified independently using analytical gradients without autograd or optimizer",
+    "all gradient norms and before/after losses match independent analytical loop",
+    "adjacent epoch before/after loss continuity verified",
+    "training leaves original feature and label tensors unchanged",
+    "single-sample shape retained",
+    "invalid sample count and negative sigma rejected",
+    "flat labels rejected by shape guard",
+    "independent four-sample homework update and noise scaling verified"
+  ],
+  "sampling_policy": "No exact-zero-mean, exact-sigma sample statistic, random proximity, monotonic loss or exact parameter-recovery requirement.",
+  "trace": [
+    {
+      "epoch": 1,
+      "batch": 1,
+      "n": 8,
+      "x_shape": [
+        8,
+        2
+      ],
+      "y_shape": [
+        8,
+        1
+      ],
+      "before": 20.042046792903843,
+      "grad_norm": 6.992739581083274,
+      "after": 17.672658529582492
+    },
+    {
+      "epoch": 2,
+      "batch": 1,
+      "n": 8,
+      "x_shape": [
+        8,
+        2
+      ],
+      "y_shape": [
+        8,
+        1
+      ],
+      "before": 17.672658529582492,
+      "grad_norm": 6.560807706055995,
+      "after": 15.5868585532688
+    },
+    {
+      "epoch": 3,
+      "batch": 1,
+      "n": 8,
+      "x_shape": [
+        8,
+        2
+      ],
+      "y_shape": [
+        8,
+        1
+      ],
+      "before": 15.5868585532688,
+      "grad_norm": 6.156042062764611,
+      "after": 13.750412832990357
+    }
+  ],
+  "true_parameter_loss": 0.0035466190324678973,
+  "learned_w": [
+    0.22162308478530487,
+    -0.5462876321186388
+  ],
+  "learned_b": 0.7896817657609112,
+  "html_links": "relative lesson links checked; source-notice link preserved",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 3,
+      "slides": 6
+    },
+    "slide_pages": 6
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu device cpu dtype torch.float64\nshapes (8, 2) (8, 1)\nfirst feature [0.2995562877502637, 0.24237779080894106]\nfirst clean/noise/label 3.975028086750128 -0.06484010962545525 3.910187977124673\nnoise sample mean/std0 0.03739785400990216 0.0754628291305715\ntrue parameter half MSE 0.0035466190324678973\nsame draws, doubled sigma: noise scaling verified\nepoch=1 batch=1 n=8 X=(8, 2) y=(8, 1) before=20.042047 grad_norm=6.992740 after=17.672659\nepoch=2 batch=1 n=8 X=(8, 2) y=(8, 1) before=17.672659 grad_norm=6.560808 after=15.586859\nepoch=3 batch=1 n=8 X=(8, 2) y=(8, 1) before=15.586859 grad_norm=6.156042 after=13.750413\nupdates 3 epochs 3\nlearned w [0.22162308478530487, -0.5462876321186388] b 0.7896817657609112\ntrue w [2.0, -3.4] b 4.2\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\ngradient [-2.7763853977465414, 2.784039771442573] -1.025077128283777\nnew parameters [0.13881926988732707, -0.13920198857212865] 0.05125385641418885\nloss 4.339646661089662 -> 3.553848766315354\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer.",
+  "visual_review": "Printed slide pages 2 and 5 reviewed; data-generation shapes, loop pseudocode and logging explanations fit on pages."
+}
