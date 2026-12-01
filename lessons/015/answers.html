@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>015 · 独立参考答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">六页课件</a><a href="homework.txt">作业</a><a href="answers.html">独立答案</a></nav><h1>第015节 · 独立参考答案</h1><p>自编解答，请先完成作业。</p><h2>Q1</h2><p>划分决定样本归属，shuffle改变固定组内读取顺序。验证只用于评估/选择模型，不用来反向拟合参数；持续据验证调参也可能过拟合验证集。</p><p>7条按3分批：保留尾批得到3、3、1共3批，覆盖7条；丢尾批得到3、3共2批，覆盖6条。X、y与ID一起打包保证配对，ID只用于检查，不输入模型。</p><p>批均值分别为1、9，简单平均为5；按样本平均为(4×1+1×9)/5=2.6。样本数不同，批次不能等权。</p><h2>Q2 核对思路</h2><p>原始ID i的两个特征为0.2i与0.2i+0.1，标签为0.3−0.2i。零参数预测恒为0，因此逐样本半平方损失为(0.3−0.2i)²/2。这提供了独立于批次顺序的手算核对方式。训练和验证各自累计全组损失和，再除对应样本数。</p><h2>完整独立代码</h2><pre>&quot;&quot;&quot;第015节自编独立答案，torch&gt;=2.0，CPU float64。&quot;&quot;&quot;
+import torch
+from torch.utils.data import TensorDataset, DataLoader
+
+torch.manual_seed(7)
+dtype=torch.float64
+X=torch.arange(18,dtype=dtype).reshape(9,2)/10
+true_w=torch.tensor([[1.],[-2.]],dtype=dtype)
+y=X@true_w+0.5
+ids=torch.arange(9)
+perm=torch.randperm(9,generator=torch.Generator().manual_seed(7))
+tr,va=perm[:7],perm[7:]
+assert not set(tr.tolist())&amp;set(va.tolist())
+assert sorted(tr.tolist()+va.tolist())==list(range(9))
+def loader(selected,shuffle):
+    return DataLoader(TensorDataset(X[selected],y[selected],ids[selected]),
+                      batch_size=3,shuffle=shuffle,drop_last=False,num_workers=0,
+                      generator=torch.Generator().manual_seed(8))
+w=torch.zeros((2,1),dtype=dtype)
+b=torch.zeros((),dtype=dtype)
+def predict(features):
+    return features@w+b
+
+def evaluate(selected,shuffle):
+    total,count,seen,sizes=0.0,0,[],[]
+    with torch.no_grad():
+        for xb,yb,batch_ids in loader(selected,shuffle):
+            assert torch.equal(xb,X[batch_ids]) and torch.equal(yb,y[batch_ids])
+            pred=predict(xb)
+            assert pred.shape==yb.shape==(len(xb),1)
+            losses=(pred-yb).square()/2
+            total+=losses.sum().item()
+            count+=len(xb)
+            seen+=batch_ids.tolist()
+            sizes.append(len(xb))
+        direct=((predict(X[selected])-y[selected]).square()/2).mean().item()
+    assert count==len(selected) and sorted(seen)==sorted(selected.tolist())
+    assert len(set(seen))==len(selected)
+    assert abs(total/count-direct)&lt;1e-12
+    return total/count,seen,sizes
+
+train_mean,train_seen,train_sizes=evaluate(tr,True)
+val_mean,val_seen,val_sizes=evaluate(va,False)
+assert train_sizes==[3,3,1] and val_sizes==[2]
+assert val_seen==va.tolist()
+print(&quot;PyTorch&quot;,torch.__version__)
+print(&quot;train IDs&quot;,tr.tolist(),&quot;validation IDs&quot;,va.tolist())
+print(&quot;batch sizes&quot;,train_sizes,val_sizes)
+print(&quot;mean half MSE train/val&quot;,train_mean,val_mean)
+print(&quot;PASS&quot;)
+</pre><h2>选做与误区</h2><p>为固定一轮顺序，重建相同种子的训练loader，将drop_last改为True；集合差set(tr)−set(seen)给出遗漏ID。丢尾批会改变样本集合，不应拿它当全训练集或全验证集结果。</p><p>末批m=1时仍保留(m,1)。用mean批均值会给尾批过高权重；只看均值数值而不检查覆盖，也可能漏掉重复或遗漏样本。</p></main></body></html>

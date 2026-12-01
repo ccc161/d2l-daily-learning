@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-02",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "seeds": {
+    "features": 42,
+    "noise": 43,
+    "split": 44,
+    "loader": 45
+  },
+  "sample_count": 12,
+  "training_count": 9,
+  "validation_count": 3,
+  "batch_size": 4,
+  "parameter_updates": 0,
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells executed sequentially in two fresh Python processes; stdout equals standalone script; saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "training and validation IDs disjoint and exhaustive",
+    "TensorDataset maintains feature/label/ID pairing",
+    "shuffle covers each selected training example exactly once",
+    "rebuilt seeded loader reproduces original order in current environment",
+    "repeated training iterations keep sample membership fixed",
+    "validation order fixed across iterations",
+    "tail batches 4,4,1 and drop_last coverage 8 of 9 verified",
+    "from-scratch predictions and half squared losses match hand-calculated two-sample case",
+    "weighted loss aggregation equals direct tensor mean and independent per-row Python arithmetic",
+    "toy counterexample demonstrates 2.6 sample mean versus wrong 5.0 batch-mean average",
+    "fixed-parameter evaluation preserves parameters and leaves gradients absent",
+    "single-sample shape retained and flat labels rejected",
+    "independent homework ID coverage and closed-form label-loss arithmetic verified"
+  ],
+  "training_ids": [
+    4,
+    5,
+    9,
+    3,
+    7,
+    1,
+    8,
+    6,
+    11
+  ],
+  "validation_ids": [
+    0,
+    10,
+    2
+  ],
+  "training_batch_sizes": [
+    4,
+    4,
+    1
+  ],
+  "train_mean_half_mse": 10.080847483558149,
+  "validation_mean_half_mse": 5.206364568287687,
+  "html_links": "relative lesson links checked; source-notice link preserved",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 3,
+      "slides": 6
+    },
+    "slide_pages": 6
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu device cpu dtype torch.float64\ntrain IDs [4, 5, 9, 3, 7, 1, 8, 6, 11] validation IDs [0, 10, 2]\ntrain batch [6, 1, 7, 9] shapes (4, 2) (4, 1)\ntrain batch [8, 3, 11, 4] shapes (4, 2) (4, 1)\ntrain batch [5] shapes (1, 2) (1, 1)\nbatch counts train/val 3 1\ndrop_last=False sizes [4, 4, 1] drop_last=True keeps 8 of 9\nhand-check predictions [[0.5], [2.5]] half squared losses [[0.125], [0.125]]\nfixed-parameter mean half MSE train/val 10.080847483558149 5.206364568287687\nbatch means (this evaluation order) [8.346918664189523, 12.143162244415329, 8.767303717603927]\nunweighted mean of batch means 9.752461542069593\ntoy sample mean 2.6 wrong batch-mean average 5.0\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\ntrain IDs [0, 5, 8, 1, 7, 2, 3] validation IDs [6, 4]\nbatch sizes [3, 3, 1] [2]\nmean half MSE train/val 0.2564285714285714 0.26500000000000007\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer.",
+  "visual_review": "Printed slide pages 3 and 5 reviewed; Dataset code, tail-batch coverage and weighted-mean table fit on pages."
+}

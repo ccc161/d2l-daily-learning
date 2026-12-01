@@ -1,0 +1,18 @@
+第015节作业（约10分钟）
+Q1 概念题（3分钟）
+1. 划分训练/验证与shuffle分别改变什么？验证损失能否用于反向更新参数？
+2. 7条样本按batch_size=3，drop_last=False/True各有几批、覆盖几条？
+3. 为什么要把X、y与ID绑定后一起加载？ID是否传入模型？
+4. 5条损失[1,1,1,1,9]按4分批，批均值平均与样本平均各是多少，为什么不同？
+
+Q2 代码题（5分钟）
+本机CPU float64，X=arange(18).reshape(9,2)/10，真w=[[1],[-2]]，b=0.5，y=X@真w+b，无噪声。
+用Generator种子7的randperm(9)固定划分前7训练、后2验证，断言无交集且并集完整。
+TensorDataset打包X、y、ID；训练DataLoader批大小3、shuffle=True（Generator种子8）、drop_last=False、num_workers=0；验证shuffle=False。
+用从零函数predict(X,w,b)=X@w+b，w=zeros(2,1)、b为0标量，仅评估、不更新。
+验收：训练批大小3、3、1，验证2；每个训练ID恰好出现一次，验证ID顺序固定，逐批特征标签配对正确；预测/标签均为(m,1)。
+累计半平方损失之和除样本数，分别与整组一次性计算的均值allclose；输出划分、批大小、训练/验证平均损失与PASS。
+提示：最后一批按实际len(xb)计数，不能直接平均3个批均值。
+
+核对（2分钟）：先完成再看answers.html。可提交本机版本、样本覆盖与尾批汇总解释。
+选做：改为drop_last=True，输出被遗漏的训练ID，不把这种结果用于完整验证集评估。
