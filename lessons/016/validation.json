@@ -1,0 +1,377 @@
+{
+  "date": "2026-12-03",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "seeds": {
+    "features": 42,
+    "noise": 43,
+    "split": 44,
+    "batch_schedule": 45
+  },
+  "sample_count": 64,
+  "training_count": 48,
+  "validation_count": 16,
+  "batch_size": 13,
+  "batch_sizes": [
+    13,
+    13,
+    13,
+    9
+  ],
+  "learning_rate": 0.1,
+  "epochs": 60,
+  "updates_per_path": 240,
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells executed sequentially in two fresh Python processes; stdout equals standalone script; saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "training/validation IDs disjoint and exhaustive; every epoch covers each training ID once",
+    "same zero initialization, batch order and loss scaling on both implementations",
+    "weight transpose and bias shape mapping verified",
+    "manual autograd and Linear+SGD gradients and parameters compared at every step",
+    "all 240 updates independently replayed with analytical gradients without autograd or optimizer",
+    "every epoch training and validation loss matches independent analytical replay",
+    "full-rank least-squares reference satisfies normal-equation residual orthogonality",
+    "final training loss below initial and within 1e-4 of least-squares reference",
+    "fixed evaluation does not change parameters or stored gradients",
+    "single-sample shape retained and flat targets rejected",
+    "independent homework first-step exact calculation and two-step parameters verified",
+    "optional raw MSE with half learning rate reproduces half-MSE updates"
+  ],
+  "history": [
+    {
+      "epoch": 0,
+      "train": 17.504560620466652,
+      "val": 17.74465847376629
+    },
+    {
+      "epoch": 1,
+      "train": 7.1032634272885,
+      "val": 7.583210607208269
+    },
+    {
+      "epoch": 2,
+      "train": 2.7637329287976953,
+      "val": 3.083503615339639
+    },
+    {
+      "epoch": 3,
+      "train": 1.1382156344730598,
+      "val": 1.3188195867164556
+    },
+    {
+      "epoch": 4,
+      "train": 0.4958256213996511,
+      "val": 0.5821470175757425
+    },
+    {
+      "epoch": 5,
+      "train": 0.20756529397585113,
+      "val": 0.24891956178317154
+    },
+    {
+      "epoch": 6,
+      "train": 0.09078741759478944,
+      "val": 0.10999894379277722
+    },
+    {
+      "epoch": 7,
+      "train": 0.0373943769835706,
+      "val": 0.04600345787347886
+    },
+    {
+      "epoch": 8,
+      "train": 0.016008243958421167,
+      "val": 0.01977254624683538
+    },
+    {
+      "epoch": 9,
+      "train": 0.006667764471566275,
+      "val": 0.008197707408535272
+    },
+    {
+      "epoch": 10,
+      "train": 0.002955064417668411,
+      "val": 0.003560837817780518
+    },
+    {
+      "epoch": 11,
+      "train": 0.0013134397229237528,
+      "val": 0.0015322217141170854
+    },
+    {
+      "epoch": 12,
+      "train": 0.0005996510725113155,
+      "val": 0.0006619847080775476
+    },
+    {
+      "epoch": 13,
+      "train": 0.0002788892901335669,
+      "val": 0.00028528032889652954
+    },
+    {
+      "epoch": 14,
+      "train": 0.00014748482365868065,
+      "val": 0.00014119888425710497
+    },
+    {
+      "epoch": 15,
+      "train": 9.286928580272466e-05,
+      "val": 8.83736166536547e-05
+    },
+    {
+      "epoch": 16,
+      "train": 6.44134523939985e-05,
+      "val": 6.4632056446454e-05
+    },
+    {
+      "epoch": 17,
+      "train": 5.502583019165421e-05,
+      "val": 6.0063989817117833e-05
+    },
+    {
+      "epoch": 18,
+      "train": 5.0209627916867834e-05,
+      "val": 5.98883975063426e-05
+    },
+    {
+      "epoch": 19,
+      "train": 4.795079699756841e-05,
+      "val": 6.1238215583255e-05
+    },
+    {
+      "epoch": 20,
+      "train": 4.735370239397624e-05,
+      "val": 6.288914729902703e-05
+    },
+    {
+      "epoch": 21,
+      "train": 4.6971581326981644e-05,
+      "val": 6.366619854168665e-05
+    },
+    {
+      "epoch": 22,
+      "train": 4.6792282713805114e-05,
+      "val": 6.500164135479021e-05
+    },
+    {
+      "epoch": 23,
+      "train": 4.669326888955032e-05,
+      "val": 6.603152816524887e-05
+    },
+    {
+      "epoch": 24,
+      "train": 4.6668737214501035e-05,
+      "val": 6.576348340097315e-05
+    },
+    {
+      "epoch": 25,
+      "train": 4.665928189958532e-05,
+      "val": 6.581239239195867e-05
+    },
+    {
+      "epoch": 26,
+      "train": 4.664578912727114e-05,
+      "val": 6.516792932564783e-05
+    },
+    {
+      "epoch": 27,
+      "train": 4.669548039894821e-05,
+      "val": 6.676238626573944e-05
+    },
+    {
+      "epoch": 28,
+      "train": 4.668677293424497e-05,
+      "val": 6.661269063183847e-05
+    },
+    {
+      "epoch": 29,
+      "train": 4.663054592667042e-05,
+      "val": 6.643473774245383e-05
+    },
+    {
+      "epoch": 30,
+      "train": 4.665319128838236e-05,
+      "val": 6.711262777322444e-05
+    },
+    {
+      "epoch": 31,
+      "train": 4.66701838354392e-05,
+      "val": 6.764156851562698e-05
+    },
+    {
+      "epoch": 32,
+      "train": 4.664823588108083e-05,
+      "val": 6.694838183506725e-05
+    },
+    {
+      "epoch": 33,
+      "train": 4.661874103104868e-05,
+      "val": 6.629623088456738e-05
+    },
+    {
+      "epoch": 34,
+      "train": 4.664681613569846e-05,
+      "val": 6.714166136441164e-05
+    },
+    {
+      "epoch": 35,
+      "train": 4.662102680710346e-05,
+      "val": 6.638801231714526e-05
+    },
+    {
+      "epoch": 36,
+      "train": 4.662029592869231e-05,
+      "val": 6.603172658338542e-05
+    },
+    {
+      "epoch": 37,
+      "train": 4.665234325888253e-05,
+      "val": 6.73386492141047e-05
+    },
+    {
+      "epoch": 38,
+      "train": 4.665487741304696e-05,
+      "val": 6.741618715653431e-05
+    },
+    {
+      "epoch": 39,
+      "train": 4.664703990838807e-05,
+      "val": 6.740429431351591e-05
+    },
+    {
+      "epoch": 40,
+      "train": 4.669335405538033e-05,
+      "val": 6.736570133031479e-05
+    },
+    {
+      "epoch": 41,
+      "train": 4.6697061217776464e-05,
+      "val": 6.818650487057528e-05
+    },
+    {
+      "epoch": 42,
+      "train": 4.66349802183398e-05,
+      "val": 6.696897598847927e-05
+    },
+    {
+      "epoch": 43,
+      "train": 4.6641841221967054e-05,
+      "val": 6.668705415074494e-05
+    },
+    {
+      "epoch": 44,
+      "train": 4.6661725173442724e-05,
+      "val": 6.634844925333565e-05
+    },
+    {
+      "epoch": 45,
+      "train": 4.6690149770139347e-05,
+      "val": 6.462450114961517e-05
+    },
+    {
+      "epoch": 46,
+      "train": 4.6671220306289725e-05,
+      "val": 6.529531892565999e-05
+    },
+    {
+      "epoch": 47,
+      "train": 4.663730134619608e-05,
+      "val": 6.555008046406917e-05
+    },
+    {
+      "epoch": 48,
+      "train": 4.672159312278185e-05,
+      "val": 6.479845845792543e-05
+    },
+    {
+      "epoch": 49,
+      "train": 4.670069645496965e-05,
+      "val": 6.460830206927407e-05
+    },
+    {
+      "epoch": 50,
+      "train": 4.663014832265909e-05,
+      "val": 6.579598419783813e-05
+    },
+    {
+      "epoch": 51,
+      "train": 4.6646198346325645e-05,
+      "val": 6.646613593012235e-05
+    },
+    {
+      "epoch": 52,
+      "train": 4.665835611747778e-05,
+      "val": 6.70213549568255e-05
+    },
+    {
+      "epoch": 53,
+      "train": 4.676892613252227e-05,
+      "val": 6.77762777650652e-05
+    },
+    {
+      "epoch": 54,
+      "train": 4.6696290479542866e-05,
+      "val": 6.69135275339849e-05
+    },
+    {
+      "epoch": 55,
+      "train": 4.664569583917375e-05,
+      "val": 6.607655267813853e-05
+    },
+    {
+      "epoch": 56,
+      "train": 4.670232266848262e-05,
+      "val": 6.681651333506322e-05
+    },
+    {
+      "epoch": 57,
+      "train": 4.6644524476177565e-05,
+      "val": 6.61884517865547e-05
+    },
+    {
+      "epoch": 58,
+      "train": 4.666429178097387e-05,
+      "val": 6.671095857354799e-05
+    },
+    {
+      "epoch": 59,
+      "train": 4.6659541919903464e-05,
+      "val": 6.667385591962577e-05
+    },
+    {
+      "epoch": 60,
+      "train": 4.663480720159449e-05,
+      "val": 6.634760479526944e-05
+    }
+  ],
+  "maximum_parameter_difference": 4.440892098500626e-16,
+  "learned_w": [
+    2.0002698603179745,
+    -3.400014952811643
+  ],
+  "learned_b": 4.199265607681444,
+  "least_squares_train_loss": 4.6617963077157294e-05,
+  "optimality_gap": 1.6844124437193477e-08,
+  "full_training_gradient_norm": 0.00017370812840435988,
+  "convergence_scope": "Fixed finite-data CPU experiment; not a proof of monotonic stochastic convergence or generalization.",
+  "html_links": "relative lesson links checked; source-notice link preserved",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 3,
+      "slides": 6
+    },
+    "slide_pages": 6
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu device cpu dtype torch.float64\ntrain/val 48 16 batch sizes [13, 13, 13, 9]\nweight shapes scratch/Linear (2, 1) (1, 2)\nepoch=0 train=17.504560620 val=17.744658474\nepoch=1 train=7.103263427 val=7.583210607\nepoch=5 train=0.207565294 val=0.248919562\nepoch=10 train=0.002955064 val=0.003560838\nepoch=30 train=0.000046653 val=0.000067113\nepoch=60 train=0.000046635 val=0.000066348\nupdates 240 maximum parameter difference 4.440892098500626e-16\nlearned w [2.0002698603179745, -3.400014952811643] b 4.199265607681444\ntrue w [2.0, -3.4] b 4.2\nleast-squares train loss 0.000046618 gap 1.684e-08\nfull training gradient norm 0.00017370812840435988\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\nstep 1 loss 1.0 -> 0.8655555555555555\nstep 2 loss 0.8655555555555555 -> 0.7642234567901234\nfinal w [0.18888888888888888, -0.007777777777777778] b 0.12\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer.",
+  "visual_review": "Printed slide pages 3 and 5 reviewed; transpose/loss table and least-squares diagnostic flow fit on pages."
+}
