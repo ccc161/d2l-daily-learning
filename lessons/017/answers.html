@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>017 · 独立参考答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">六页课件</a><a href="homework.txt">作业</a><a href="answers.html">独立答案</a></nav><h1>第017节 · 独立参考答案</h1><p>自编解答，请先完成作业。</p><h2>Q1</h2><p>训练误差是依赖训练数据拟合后在同组样本上的平均损失；总体泛化误差是固定模型对新样本分布的期望。独立测试均值是有限样本估计，存在抽样波动，不是精确总体风险。</p><p>选B，因为它的验证损失更小；A训练更低不抵消验证表现差。测试集若参与选择就不再是独立最终评估。d次模型有d+1个系数，输入幂次作为特征后，对系数是线性的。</p><p>高训练误差还应排查优化未充分、实现错误和数据问题；高验证误差要考虑分布变化、数据泄漏、数值条件与样本波动。不能只凭单一误差给所有情况贴标签。</p><h2>Q2 完整独立代码</h2><pre>&quot;&quot;&quot;第017节自编独立答案。torch&gt;=2.0，CPU float64。&quot;&quot;&quot;
+import torch
+
+torch.manual_seed(7)
+torch.set_num_threads(1)
+dtype=torch.float64
+x=2*torch.rand((60,1),generator=torch.Generator().manual_seed(7),dtype=dtype)-1
+y=.5+x+.3*x.square()+.1*torch.randn((60,1),generator=torch.Generator().manual_seed(8),dtype=dtype)
+p=torch.randperm(60,generator=torch.Generator().manual_seed(9))
+tr,va,te=p[:8],p[8:24],p[24:]
+sets=[set(i.tolist()) for i in [tr,va,te]]
+assert not (sets[0]&amp;sets[1] or sets[0]&amp;sets[2] or sets[1]&amp;sets[2])
+assert sorted(tr.tolist()+va.tolist()+te.tolist())==list(range(60))
+def phi(v,d):
+    return torch.cat([v**j for j in range(d+1)],dim=1)
+def loss(pred,target):
+    assert pred.shape==target.shape and pred.shape[1]==1
+    return (pred-target).square().mean()/2
+
+rows=[]
+models={}
+print(&quot;PyTorch&quot;,torch.__version__)
+for d in [0,1,3]:
+    A=phi(x[tr],d)
+    assert A.shape==(8,d+1) and torch.linalg.matrix_rank(A).item()==d+1
+    w=torch.linalg.lstsq(A,y[tr],driver=&quot;gelsd&quot;).solution
+    assert w.shape==(d+1,1)
+    models[d]=w
+    row=dict(degree=d,train=loss(A@w,y[tr]).item(),val=loss(phi(x[va],d)@w,y[va]).item())
+    rows.append(row)
+    print(f&quot;degree={d} train={row[&#x27;train&#x27;]:.6f} validation={row[&#x27;val&#x27;]:.6f}&quot;)
+assert all(rows[i+1][&#x27;train&#x27;]&lt;=rows[i][&#x27;train&#x27;]+1e-10 for i in range(2))
+chosen=min(rows,key=lambda r:(r[&#x27;val&#x27;],r[&#x27;degree&#x27;]))
+d=chosen[&#x27;degree&#x27;]
+test_loss=loss(phi(x[te],d)@models[d],y[te]).item()
+assert torch.isfinite(torch.tensor(test_loss))
+assert chosen[&#x27;val&#x27;]==min(r[&#x27;val&#x27;] for r in rows)
+print(&quot;selected by validation&quot;,d)
+print(f&quot;selected-model test half MSE={test_loss:.6f}&quot;)
+print(&quot;PASS&quot;)
+</pre><h2>核对与选做</h2><p>只根据验证表选型，测试只评估选中的训练集拟合模型。候选复杂度嵌套且使用精确训练最小二乘，因此训练误差不增；验证误差不受同样约束。不同生成机制和种子可能选出不同次数，验收重点是流程与公式正确。</p><p>选做更换种子时应完整声明新的实验条件，保持候选与选择规则固定。不要不断试种子直到测试结果好看，再把它当独立证据。</p></main></body></html>

@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-04",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "seeds": {
+    "features": 42,
+    "noise": 43,
+    "split": 44
+  },
+  "sample_count": 180,
+  "training_count": 12,
+  "validation_count": 40,
+  "test_count": 128,
+  "candidate_degrees": [
+    0,
+    2,
+    5
+  ],
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells executed sequentially in two fresh Python processes; stdout equals standalone script; saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "training/validation/test IDs pairwise disjoint and exhaustive",
+    "polynomial feature and prediction shapes verified",
+    "full-column rank checked for every candidate",
+    "CPU SVD fits independently confirmed by QR triangular solve",
+    "normal-equation residual orthogonality verified",
+    "every train/validation loss confirmed by per-row scalar polynomial arithmetic",
+    "nested-model optimal training losses nonincreasing within tolerance",
+    "changing held-out labels leaves all fitted coefficients unchanged",
+    "changing test labels cannot affect chosen degree or coefficients",
+    "final stage makes exactly one score call using selected-model test predictions",
+    "selection equals validation argmin with explicit lower-degree tie rule",
+    "single-sample shape retained and flat target rejected",
+    "homework fits independently verified with QR"
+  ],
+  "comparison": [
+    {
+      "degree": 0,
+      "parameters": 1,
+      "train": 0.6048301049346033,
+      "val": 0.9888035885599125,
+      "val_minus_train": 0.38397348362530914,
+      "condition_number": 1.0
+    },
+    {
+      "degree": 2,
+      "parameters": 3,
+      "train": 0.014792804312438665,
+      "val": 0.025064395635710147,
+      "val_minus_train": 0.010271591323271483,
+      "condition_number": 7.662959257177619
+    },
+    {
+      "degree": 5,
+      "parameters": 6,
+      "train": 0.009883255273747628,
+      "val": 0.21951974078453135,
+      "val_minus_train": 0.20963648551078373,
+      "condition_number": 466.6107876474845
+    }
+  ],
+  "selected_degree": 2,
+  "selected_model_test_half_mse": 0.027663379104809895,
+  "interpretation_scope": "One fixed finite-data IID synthetic experiment; finite holdout loss estimates performance and is not exact population risk. Degree ranking is not a universal guarantee.",
+  "html_links": "relative lesson links checked; source-notice link preserved",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 3,
+      "slides": 6
+    },
+    "slide_pages": 6
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu device cpu dtype torch.float64\ntrain/validation/test sizes 12 40 128\ndegree=0 parameters=1 train=0.604830 validation=0.988804 gap=0.383973 condition=1.000\ndegree=2 parameters=3 train=0.014793 validation=0.025064 gap=0.010272 condition=7.663\ndegree=5 parameters=6 train=0.009883 validation=0.219520 gap=0.209636 condition=466.611\nselected by validation degree 2\nselected-model test half MSE=0.027663\ntest set estimates performance of the selected fixed model; not exact population risk\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\ndegree=0 train=0.156474 validation=0.282031\ndegree=1 train=0.004210 validation=0.010341\ndegree=3 train=0.001047 validation=0.005249\nselected by validation 3\nselected-model test half MSE=0.007238\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer.",
+  "visual_review": "Printed slide pages 3 and 5 reviewed; dataset-role table and actual training/validation comparison fit on pages."
+}
