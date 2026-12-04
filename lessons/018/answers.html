@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>018 · 独立参考答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">六页课件</a><a href="homework.txt">作业</a><a href="answers.html">独立答案</a></nav><h1>第018节 · 独立参考答案</h1><p>自编解答，请先完成作业。</p><h2>Q1</h2><p>J=L+λΣwⱼ²/2，惩罚梯度λw；普通无动量SGD更新w←(1−ηλ)w−η∇L。实际还含数据梯度，权重范数不保证每步下降；L2通常不会制造精确稀疏，λ过大可能欠拟合。</p><p>显式L2加同系数weight_decay会对权重重复惩罚。偏置是否衰减是设计选择，本课明确偏置组为0。比较λ使用验证纯预测数据损失，因为不同λ对应不同的总目标，不宜用总目标跨候选排名。</p><h2>Q2 推导</h2><p>预测2.2、−0.8，残差2.2、−1.8。数据梯度[1.1,−0.9]ᵀ，惩罚梯度[0.6,−0.3]ᵀ，总梯度[1.7,−1.2]ᵀ；偏置梯度(2.2−1.8)/2=0.2。因此新w=[1.83,−0.88]ᵀ，b=0.18。</p><h2>完整独立代码</h2><pre>&quot;&quot;&quot;第018节自编独立答案，torch&gt;=2.0，CPU float64。&quot;&quot;&quot;
+import torch
+from torch import nn
+
+torch.manual_seed(7)
+dtype=torch.float64
+X=torch.eye(2,dtype=dtype)
+y=torch.tensor([[0.],[1.]],dtype=dtype)
+w=torch.tensor([[2.],[-1.]],dtype=dtype,requires_grad=True)
+b=torch.tensor(.2,dtype=dtype,requires_grad=True)
+coefficient,lr=.3,.1
+net=nn.Linear(2,1,dtype=dtype)
+with torch.no_grad():
+    net.weight.copy_(w.T)
+    net.bias.copy_(b.reshape(1))
+opt=torch.optim.SGD([
+    {&quot;params&quot;:[net.weight],&quot;weight_decay&quot;:coefficient},
+    {&quot;params&quot;:[net.bias],&quot;weight_decay&quot;:0.0}
+],lr=lr,momentum=0)
+def loss(pred):
+    assert pred.shape==y.shape==(2,1)
+    return (pred-y).square().mean()/2
+pred=X@w+b
+r=(pred-y).detach()
+data_gw=X.T@r/2
+penalty_gw=coefficient*w.detach()
+manual_gb=r.mean()
+objective=loss(pred)+coefficient*w.square().sum()/2
+objective.backward()
+assert torch.allclose(data_gw,torch.tensor([[1.1],[-.9]],dtype=dtype))
+assert torch.allclose(penalty_gw,torch.tensor([[.6],[-.3]],dtype=dtype))
+assert torch.allclose(w.grad,data_gw+penalty_gw)
+assert torch.allclose(b.grad,manual_gb) and abs(b.grad.item()-.2)&lt;1e-12
+opt.zero_grad(set_to_none=True)
+loss(net(X)).backward()
+with torch.no_grad():
+    w-=lr*w.grad
+    b-=lr*b.grad
+opt.step()
+assert torch.allclose(w,net.weight.T) and torch.allclose(b.reshape(1),net.bias)
+assert torch.allclose(w,torch.tensor([[1.83],[-.88]],dtype=dtype))
+assert abs(b.item()-.18)&lt;1e-12
+assert torch.allclose(X@w+b,net(X))
+print(&quot;PyTorch&quot;,torch.__version__)
+print(&quot;data gradient&quot;,data_gw.reshape(-1).tolist())
+print(&quot;penalty gradient&quot;,penalty_gw.reshape(-1).tolist())
+print(&quot;new weight&quot;,w.detach().reshape(-1).tolist(),&quot;bias&quot;,b.item())
+print(&quot;PASS&quot;)
+</pre><h2>选做与误区</h2><p>如果偏置也按λ=0.3衰减，总偏置梯度变为0.2+0.3×0.2=0.26，新b=0.2−0.1×0.26=0.174。这与本课不衰减偏置的约定不同，不能把差异误认为优化器计算错误。</p><p>Linear权重转置后再比较。SGD通过step加入衰减项，直接查看net.weight.grad仍是数据梯度，不能要求它本身已经含λw；应核对更新后的参数。</p></main></body></html>

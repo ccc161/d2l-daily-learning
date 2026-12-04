@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-05",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "seeds": {
+    "features": 42,
+    "noise": 43,
+    "split": 44,
+    "initial_weights": 45
+  },
+  "sample_count": 180,
+  "features": 20,
+  "training_count": 12,
+  "validation_count": 40,
+  "test_count": 128,
+  "candidate_weight_decays": [
+    0,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "steps_per_candidate": 1500,
+  "learning_rate": 0.03,
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells executed sequentially in two fresh Python processes; stdout equals standalone script; saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "explicit L2 objective gradient matches hand calculation",
+    "one-step explicit L2 equals plain SGD weight_decay with bias excluded",
+    "all four 1500-step candidate paths independently replayed with analytical gradients without autograd or optimizer",
+    "all candidate data losses, norms, penalties and objectives independently verified",
+    "zero data-gradient probe shrinks weights and leaves bias unchanged",
+    "same fixed train/validation/test partition, initial weights and budget across candidates",
+    "changing held-out labels leaves trained parameters unchanged",
+    "changing test labels does not affect validation-selected coefficient",
+    "final stage makes exactly one test data-loss call for selected model",
+    "single-sample shape retained and flat target rejected",
+    "independent homework hand calculation and optional bias-decay arithmetic verified"
+  ],
+  "comparison": [
+    {
+      "lam": 0.0,
+      "train": 5.086438102640922e-11,
+      "val": 2.1206912933122783,
+      "weight_norm": 1.6411638829951594,
+      "penalty": 0.0,
+      "train_objective": 5.086438102640922e-11
+    },
+    {
+      "lam": 0.1,
+      "train": 0.0003430958676439674,
+      "val": 0.08257245556367414,
+      "weight_norm": 0.2751821239039621,
+      "penalty": 0.0037862600658147764,
+      "train_objective": 0.004129355933458744
+    },
+    {
+      "lam": 1.0,
+      "train": 0.009033112297392646,
+      "val": 0.07680603702028496,
+      "weight_norm": 0.18725623208347272,
+      "penalty": 0.017532448227049698,
+      "train_objective": 0.026565560524442346
+    },
+    {
+      "lam": 10.0,
+      "train": 0.05593566719097102,
+      "val": 0.10351294150638782,
+      "weight_norm": 0.0520495162180616,
+      "penalty": 0.013545760692671289,
+      "train_objective": 0.06948142788364231
+    }
+  ],
+  "selected_lambda": 1.0,
+  "selected_model_test_half_mse": 0.08548228664496664,
+  "scope": "Plain SGD with momentum=0, penalty on weight only; finite fixed-budget experiment, not an assertion about all optimizers or guaranteed generalization.",
+  "html_links": "relative lesson links checked; source-notice link preserved",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 3,
+      "slides": 6
+    },
+    "slide_pages": 6
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu device cpu dtype torch.float64\none-step weight [0.955, -1.885] bias 0.55\nexplicit L2 equals plain SGD weight_decay; bias decay disabled\ntrain/validation/test sizes 12 40 128 features 20\nlambda=0 train_data=0.000000 validation_data=2.120691 weight_norm=1.641164 train_objective=0.000000\nlambda=0.1 train_data=0.000343 validation_data=0.082572 weight_norm=0.275182 train_objective=0.004129\nlambda=1 train_data=0.009033 validation_data=0.076806 weight_norm=0.187256 train_objective=0.026566\nlambda=10 train_data=0.055936 validation_data=0.103513 weight_norm=0.052050 train_objective=0.069481\nselected by validation lambda 1.0\nselected-model test half MSE=0.085482\nregularization strength is a validation-selected hyperparameter, not a guarantee\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\ndata gradient [1.1, -0.9]\npenalty gradient [0.6, -0.3]\nnew weight [1.83, -0.88] bias 0.18\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer.",
+  "visual_review": "Printed slide pages 3 and 5 reviewed; shrinkage equations, hand calculation and candidate comparison fit on pages."
+}
