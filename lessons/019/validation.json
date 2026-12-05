@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-06",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "seed": 42,
+  "randomness": "All lesson inputs and parameters deterministic; seed set for consistency.",
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells executed sequentially in two fresh Python processes; stdout equals standalone script; saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "regression one-step gradients and 2.1825 updated loss match hand calculation",
+    "L2 squared-norm penalty and gradient verified",
+    "classification matrix product yields expected 2x3 logits",
+    "custom row softmax matches built-in and independent scalar math.exp computation",
+    "probability shapes, range, finite values and row sums verified",
+    "class argmax matches logits argmax and one-hot label shape checked",
+    "wrong-axis counterexample has columns summing to one but row sums 1.5",
+    "rowwise common shifts preserve probabilities, including large offsets",
+    "sample permutation, class permutation and appended sample preserve expected probability semantics",
+    "single-sample independence and equal-score uniform distribution verified",
+    "input guards reject nonmatrix, empty batch, one-class, nonfinite and integer inputs",
+    "gradient of total normalized probability sum is zero within tolerance",
+    "independent homework scalar probabilities and tie interpretation verified"
+  ],
+  "logits": [
+    [
+      2.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0,
+      2.0
+    ]
+  ],
+  "probabilities": [
+    [
+      0.6652409557748218,
+      0.24472847105479764,
+      0.09003057317038046
+    ],
+    [
+      0.09003057317038046,
+      0.24472847105479764,
+      0.6652409557748218
+    ]
+  ],
+  "predicted_class_ids": [
+    0,
+    2
+  ],
+  "review_regression_after_loss": 2.1825,
+  "scope": "Fixed forward demonstrations, no classifier training or performance claim. Cross-entropy and image data deferred to lesson 020.",
+  "html_links": "relative lesson links checked; source-notice link preserved",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 3,
+      "slides": 6
+    },
+    "slide_pages": 6
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu device cpu dtype torch.float64\nreview regression loss 5.0 -> 2.1825\nreview L2 penalty 0.5 gradient [0.2, -0.4]\nlogits [[2.0, 1.0, 0.0], [0.0, 1.0, 2.0]] shape (2, 3)\nprobabilities [[0.665241, 0.244728, 0.090031], [0.090031, 0.244728, 0.665241]]\nrow sums [0.9999999999999999, 0.9999999999999999]\npredicted class IDs [0, 2]\none-hot labels [[1, 0, 0], [0, 0, 1]]\nwrong-axis row sums [1.4999999999999998, 1.5]\nrow-offset invariance True\nequal-score distribution [[0.3333333333333333, 0.3333333333333333, 0.3333333333333333]]\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\nprobabilities [[0.333333, 0.333333, 0.333333], [0.090031, 0.244728, 0.665241]]\nrow sums [1.0, 0.9999999999999999]\nclass IDs [0, 2] first row is a three-way tie\nwrong-axis row sums [2.1118556566078874, 0.8881443433921127]\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer.",
+  "visual_review": "Printed slide pages 3 and 4 reviewed; classification shape flow, logits example and probability table fit on pages."
+}

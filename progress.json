@@ -2,7 +2,7 @@
   "schema_version": 1,
   "course_status": "active",
   "total_lessons": 136,
-  "next_lesson_id": "019",
+  "next_lesson_id": "020",
   "delivered": [
     {
       "lesson_id": "001",
@@ -75,6 +75,10 @@
     {
       "lesson_id": "018",
       "date": "2026-12-05"
+    },
+    {
+      "lesson_id": "019",
+      "date": "2026-12-06"
     }
   ],
   "confirmed_completed": [],
@@ -90,8 +94,8 @@
       "change": "改为纯本地实践：替换原云端平台课程，补充 CPU/CUDA/MPS、单机模拟和本地实验管理；保持 136 节及原课号。"
     }
   ],
-  "last_delivery_date": "2026-12-05",
-  "updated_date": "2026-12-05",
+  "last_delivery_date": "2026-12-06",
+  "updated_date": "2026-12-06",
   "completion_policy": "只有用户明确反馈或提交作业后才记录完成；推送成功只更新 delivered。",
   "public_state_policy": "仅记录课次状态和学习结果摘要；原始反馈、个人信息、运行凭据及本地绝对路径不入库。",
   "execution_migration": {
