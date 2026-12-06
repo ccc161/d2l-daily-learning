@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>020 · 独立参考答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">六页课件</a><a href="homework.txt">作业</a><a href="answers.html">独立答案</a></nav><h1>第020节 · 独立参考答案</h1><p>自编解答，请先完成作业。</p><h2>Q1</h2><p>one-hot只有真实类一项非零，所以交叉熵化为−log(p_y)。CrossEntropyLoss接原始logits；它结合稳定对数归一化，不能先softmax重复处理。</p><p>极小概率可下溢为0，使−log为Inf；logsumexp减真实logit直接得到2000。图像为float32(N,1,28,28)，展平(N,784)，logits为浮点(N,10)，标签为int64(N,)且不除255。</p><p>合成替代仅核对形状，不是真实服饰。官方测试批次仅检查加载，不用于拟合或超参数选择；这里也没有训练分类器。</p><h2>Q2 完整独立代码</h2><pre>&quot;&quot;&quot;第020节自编独立答案，torch&gt;=2.0，CPU离线。&quot;&quot;&quot;
+import math
+import torch
+import torch.nn.functional as F
+from torch.utils.data import TensorDataset,DataLoader
+
+torch.manual_seed(7)
+z=torch.tensor([[0.,0.,0.],[1000.,0.,-1000.]],dtype=torch.float64,requires_grad=True)
+y=torch.tensor([1,2],dtype=torch.int64)
+per=F.cross_entropy(z,y,reduction=&quot;none&quot;)
+manual=torch.logsumexp(z,dim=1)-z[torch.arange(2),y]
+assert torch.allclose(per,manual)
+assert torch.allclose(per,torch.tensor([math.log(3),2000.],dtype=torch.float64))
+mean=per.mean();mean.backward()
+expected=(z.detach().softmax(dim=1)-F.one_hot(y,3).double())/2
+assert torch.allclose(z.grad,expected) and torch.isfinite(z.grad).all()
+naive=-z.detach().softmax(dim=1)[torch.arange(2),y].log()
+assert not torch.isfinite(naive[1])
+images=torch.rand((4,1,28,28),generator=torch.Generator().manual_seed(7))
+labels=torch.tensor([0,1,2,3],dtype=torch.int64)
+loader=DataLoader(TensorDataset(images,labels),batch_size=2,shuffle=False,num_workers=0)
+xb,yb=next(iter(loader))
+assert xb.shape==(2,1,28,28) and xb.dtype==torch.float32
+assert yb.shape==(2,) and yb.dtype==torch.int64
+flat=xb.flatten(1)
+batch_logits=flat@torch.zeros((784,10))
+batch_loss=F.cross_entropy(batch_logits,yb)
+assert flat.shape==(2,784) and batch_logits.shape==(2,10)
+assert abs(batch_loss.item()-math.log(10))&lt;1e-6
+print(&quot;PyTorch&quot;,torch.__version__)
+print(&quot;per-example CE&quot;,per.tolist(),&quot;mean&quot;,mean.item())
+print(&quot;source: synthetic shape-only substitute; NOT Fashion-MNIST&quot;)
+print(&quot;batch/flat/logits&quot;,tuple(xb.shape),tuple(flat.shape),tuple(batch_logits.shape))
+print(&quot;uniform ten-class CE&quot;,batch_loss.item())
+print(&quot;PASS&quot;)
+</pre><h2>推导与选做</h2><p>均匀三类真实类概率1/3，损失log(3)≈1.098612；另一条稳定损失2000，平均约1000.549306。均匀十类预测的损失log(10)≈2.302585，和随机图像内容无关，因为零权重给出全零logits。</p><p>选做：复制原始logits并requires_grad，分别加每行共同常数，用相同标签计算CE与梯度；概率分布、损失和梯度不变。不要把每列不同偏移误当共同平移。</p></main></body></html>

@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-07",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "core_dtype": "float64",
+  "image_dtype": "float32",
+  "seed": 42,
+  "script_offline_synthetic": "passed",
+  "script_fashion_download_and_cache": "passed",
+  "script_fashion_cached_without_download": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Five code cells sequentially executed twice in fresh Python processes in offline synthetic mode; stdout equals standalone script. Fashion configuration also sequentially executed against verified local cache, stdout equals real-data script. Saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "CE matches stable logsumexp formula and independent scalar arithmetic",
+    "mean CE analytic gradient verified and checked by central finite differences",
+    "extreme real-class probability underflow gives naive Inf while stable CE gives 2000",
+    "rowwise common shift preserves stable CE",
+    "probability-as-logits misuse produces different objective",
+    "official Fashion test archives downloaded by lesson CLI and matched author-published MD5",
+    "cached Fashion path reruns without download and produces identical stdout",
+    "actual first 16 Fashion samples parsed; batch 8 shape/dtype/range/label names checked",
+    "synthetic path explicitly labelled NOT Fashion-MNIST",
+    "IDX fixtures verify prefix length, one-sample shape and uint8 normalization",
+    "mismatched metadata, missing cache and corrupted cache rejected without silent synthetic fallback",
+    "NCHW flattening and raw-logits/int64-target CE contract verified",
+    "standalone homework executed and HTML answer code agrees"
+  ],
+  "fashion_data": {
+    "upstream": "https://github.com/zalandoresearch/fashion-mnist",
+    "split": "official test set; inspection only, no model training or hyperparameter selection",
+    "cached_total_examples": 10000,
+    "loaded_prefix": 16,
+    "batch_size": 8,
+    "first_batch_labels": [
+      9,
+      2,
+      1,
+      1,
+      6,
+      1,
+      4,
+      6
+    ],
+    "archive_md5": {
+      "t10k-images-idx3-ubyte.gz": "bef4ecab320f06d8554ea6380940ec79",
+      "t10k-labels-idx1-ubyte.gz": "bb300cfdad3c16e7a12a480ee83cd310"
+    }
+  },
+  "per_example_ce": [
+    0.4076059644443804,
+    1.4076059644443804
+  ],
+  "stable_extreme_ce": [
+    2000.0,
+    -0.0
+  ],
+  "html_links": "relative lesson links checked; source-notice link preserved",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 2,
+      "slides": 6
+    },
+    "slide_pages": 6
+  },
+  "actual_synthetic_stdout": "PyTorch 2.15.0+cpu device cpu\nper-example CE [0.407606, 1.407606]\nmean CE 0.907606\nnaive softmax then log [inf, -0.0]\nstable CE [2000.0, -0.0]\nwrong probability-as-logits CE [1.551445, 0.551445]\ndata source: synthetic shape-only substitute; NOT Fashion-MNIST\nbatch image shape/dtype (8, 1, 28, 28) torch.float32\nbatch target shape/dtype (8,) torch.int64\nlabel IDs [0, 1, 2, 3, 4, 5, 6, 7]\nflattened/logits shapes (8, 784) (8, 10)\nuntrained contract-check batch CE 2.320488\nPASS\n",
+  "actual_fashion_stdout": "PyTorch 2.15.0+cpu device cpu\nper-example CE [0.407606, 1.407606]\nmean CE 0.907606\nnaive softmax then log [inf, -0.0]\nstable CE [2000.0, -0.0]\nwrong probability-as-logits CE [1.551445, 0.551445]\ndata source: Fashion-MNIST official test prefix (inspection only; no training)\nbatch image shape/dtype (8, 1, 28, 28) torch.float32\nbatch target shape/dtype (8,) torch.int64\nlabel IDs [9, 2, 1, 1, 6, 1, 4, 6]\nclass names ['Ankle boot', 'Pullover', 'Trouser', 'Trouser', 'Shirt', 'Trouser', 'Coat', 'Shirt']\nflattened/logits shapes (8, 784) (8, 10)\nuntrained contract-check batch CE 2.316435\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\nper-example CE [1.0986122886681098, 2000.0] mean 1000.5493061443341\nsource: synthetic shape-only substitute; NOT Fashion-MNIST\nbatch/flat/logits (2, 1, 28, 28) (2, 784) (2, 10)\nuniform ten-class CE 2.3025851249694824\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer.",
+  "visual_review": "Printed slide pages 3 and 4 reviewed; stable-loss equation and image shape flow fit on pages. Actual first eight Fashion images and labels inspected in a temporary contact sheet; no dataset images committed."
+}
