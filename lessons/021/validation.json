@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-08",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "seed": 42,
+  "randomness": "Deterministic input arrays and parameters; seed set for consistency.",
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells executed sequentially in two fresh Python processes; stdout equals standalone script; saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "fixed matrix forward gives expected predictions and 3/5 accuracy",
+    "accuracy and CE independently checked by scalar Python arithmetic",
+    "training-only class counts freeze majority baseline; eval accuracy verified",
+    "uniform independent random guess benchmark explicitly reported as expectation",
+    "all batch sizes 1..5 preserve sample-weighted accuracy; wrong equal-batch mean reproduced",
+    "scratch softmax and stable CE agree with framework references",
+    "AST check confirms scratch functions do not call built-in softmax/log_softmax/CE",
+    "mean-logit gradient, W gradient and bias gradient match analytic formulas and reference autograd",
+    "W and bias gradients independently checked by central finite differences",
+    "sample permutation and class relabeling preserve corresponding losses and counts",
+    "rowwise common shifts preserve CE and single-sample loss shape retained",
+    "empty batch, column targets, floating targets and out-of-range targets rejected",
+    "extreme finite-logit CE remains 2000",
+    "logit scaling preserves accuracy while CE changes",
+    "homework tail-batch accuracy, baseline and closed-form CE verified"
+  ],
+  "accuracy": 0.6,
+  "majority_baseline_accuracy": 0.2,
+  "majority_class_from_training": 0,
+  "uniform_guess_expected_accuracy": 0.3333333333333333,
+  "batch_correct_counts": [
+    [
+      2,
+      3
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "wrong_equal_batch_accuracy": 0.5833333333333333,
+  "mean_ce": 1.157238633483305,
+  "scaled_mean_ce": 1.6566961124617101,
+  "scope": "Fixed illustrative forward/gradient checks only; no classifier parameter updates or real-data performance claim.",
+  "html_links": "relative lesson links checked; source-notice link preserved",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 3,
+      "slides": 6
+    },
+    "slide_pages": 6
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu device cpu dtype torch.float64\npredictions [0, 1, 1, 0, 2] labels [0, 1, 2, 1, 2]\ncorrect/total 3 5 accuracy 0.6\ntraining class counts [5, 2, 1] frozen majority class 0\nmajority baseline eval accuracy 0.2\nuniform random expected accuracy 0.3333333333333333\nbatch correct/count [(2, 3), (1, 2)]\nsample-weighted accuracy 0.6 wrong batch average 0.5833333333333333\nper-example CE [0.241311, 0.241311, 1.004597, 3.504597, 0.794377]\nmean CE 1.157239\ngradient shapes (2, 3) (3,)\nsame argmax accuracy 0.6 CE after scaling 1.656696\nstable extreme CE [2000.0]\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\npredictions [0, 2, 1, 0] accuracy 0.75\nbatch counts [(3, 3), (0, 1)] wrong batch average 0.5\ntraining majority 1 baseline accuracy 0.5\nper-example CE [0.239545, 0.239545, 0.239545, 2.239545]\nmean CE 0.739545\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer.",
+  "visual_review": "Printed slide pages 3 and 4 reviewed; baseline and tail-batch table plus scratch stable-loss code fit on pages."
+}
