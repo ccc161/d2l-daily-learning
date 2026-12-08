@@ -1,0 +1,357 @@
+{
+  "date": "2026-12-09",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "seeds": {
+    "samples": 42,
+    "split": 43,
+    "initial_weights": 44,
+    "batch_schedule": 45
+  },
+  "dataset": "Synthetic 2D three-class clusters; not Fashion-MNIST",
+  "sample_count": 90,
+  "training_count": 63,
+  "validation_count": 27,
+  "epochs": 25,
+  "batch_size": 16,
+  "batch_sizes": [
+    16,
+    16,
+    16,
+    15
+  ],
+  "updates_per_path": 100,
+  "learning_rate": 0.15,
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells executed sequentially in two fresh Python processes; stdout equals standalone script; saved outputs empty.",
+  "jupyter_kernel_ui": "Not tested in this run. Local restart and run all remains a learner check.",
+  "checks": [
+    "training/validation sample IDs disjoint and exhaustive",
+    "each epoch covers each training ID once; validation IDs excluded from every update",
+    "same initial logits and parameter transpose mapping verified",
+    "manual stable CE and CrossEntropyLoss gradients compared at each update",
+    "updated parameters agree within 1e-10 at every step",
+    "all 100 updates independently replayed using analytic softmax gradient without autograd or optimizer",
+    "every epoch fixed-parameter train/validation CE and accuracy independently reproduced",
+    "final validation CE/accuracy confirmed with scalar Python arithmetic",
+    "mean CE normalization uses actual batch size including tail batch 15",
+    "evaluation does not change model parameters or stored gradients",
+    "training-only majority baseline evaluated on same validation set",
+    "single-sample output shape retained and column labels rejected",
+    "fixed experiment final training CE below initial; no per-step monotonicity claim",
+    "independent homework hand update and scalar updated CE verified"
+  ],
+  "history": [
+    {
+      "epoch": 0,
+      "train": {
+        "loss": 1.1214072716917096,
+        "accuracy": 0.0
+      },
+      "val": {
+        "loss": 1.1214106996668134,
+        "accuracy": 0.037037037037037035
+      }
+    },
+    {
+      "epoch": 1,
+      "train": {
+        "loss": 0.5467276101438748,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.5617971076252933,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 2,
+      "train": {
+        "loss": 0.3715865820715717,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.38128724070849634,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 3,
+      "train": {
+        "loss": 0.28908439275181985,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.2955385391079573,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 4,
+      "train": {
+        "loss": 0.24095366674739552,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.24587293660140255,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 5,
+      "train": {
+        "loss": 0.20892454718652922,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.21379626281003947,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 6,
+      "train": {
+        "loss": 0.18608271256581813,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.1912515129912773,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 7,
+      "train": {
+        "loss": 0.1687489544934567,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.17444301033331513,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 8,
+      "train": {
+        "loss": 0.15494765384060843,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.16165524942189166,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 9,
+      "train": {
+        "loss": 0.1436762979924081,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.15127560036164317,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 10,
+      "train": {
+        "loss": 0.1343725773696136,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.14297204504711475,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 11,
+      "train": {
+        "loss": 0.12651445505988826,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.13619998348447573,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 12,
+      "train": {
+        "loss": 0.11971830607239932,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.1305588958771413,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 13,
+      "train": {
+        "loss": 0.1138307763947708,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.12580243025398866,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 14,
+      "train": {
+        "loss": 0.10859723013294596,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.12157404326594701,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 15,
+      "train": {
+        "loss": 0.10396022887967717,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.11805823902508233,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 16,
+      "train": {
+        "loss": 0.09981760294127091,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.11514208630459576,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 17,
+      "train": {
+        "loss": 0.09605431325203997,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.1123675904460581,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 18,
+      "train": {
+        "loss": 0.09267304525588424,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.10998893233469921,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 19,
+      "train": {
+        "loss": 0.08954575905504246,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.10770482466385346,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 20,
+      "train": {
+        "loss": 0.08671104514508732,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.10580089448037279,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 21,
+      "train": {
+        "loss": 0.08408008564732049,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.10411960916395244,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 22,
+      "train": {
+        "loss": 0.08166470089703472,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.10264708503943346,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 23,
+      "train": {
+        "loss": 0.07940696546723973,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.10117028742214594,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 24,
+      "train": {
+        "loss": 0.07730928843143994,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.09996012636387464,
+        "accuracy": 0.9629629629629629
+      }
+    },
+    {
+      "epoch": 25,
+      "train": {
+        "loss": 0.07534529064450994,
+        "accuracy": 1.0
+      },
+      "val": {
+        "loss": 0.09876755666421626,
+        "accuracy": 0.9629629629629629
+      }
+    }
+  ],
+  "maximum_parameter_difference": 2.220446049250313e-16,
+  "majority_baseline_validation_accuracy": 0.25925925925925924,
+  "validation_wrong_ids": [
+    63
+  ],
+  "scope": "Fixed synthetic CPU training with validation reporting only; no independent final test or real-image performance claim.",
+  "html_links": "relative lesson links checked; source-notice link preserved",
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 7,
+      "answers": 3,
+      "slides": 6
+    },
+    "slide_pages": 6,
+    "visual_review": "Rendered slide pages 4 and 5 inspected: code and checkpoint table readable, no visible clipping."
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu device cpu dtype torch.float64\nsynthetic 2D data; NOT Fashion-MNIST; train/val 63 27\ntraining class counts [23, 18, 22] majority baseline val 0.25925925925925924\nepoch=0 train_CE=1.121407 train_acc=0.0000 val_CE=1.121411 val_acc=0.0370\nepoch=1 train_CE=0.546728 train_acc=1.0000 val_CE=0.561797 val_acc=0.9630\nepoch=5 train_CE=0.208925 train_acc=1.0000 val_CE=0.213796 val_acc=0.9630\nepoch=10 train_CE=0.134373 train_acc=1.0000 val_CE=0.142972 val_acc=0.9630\nepoch=25 train_CE=0.075345 train_acc=1.0000 val_CE=0.098768 val_acc=0.9630\nupdates per path 100 maximum parameter difference 2.220446049250313e-16\nfirst five validation predicted/true [2, 1, 1, 0, 2] [2, 2, 1, 0, 2]\nvalidation wrong sample IDs [63]\nfixed synthetic experiment; validation is not a final independent test\nPASS\n",
+  "actual_answer_stdout": "PyTorch 2.15.0+cpu\nupdated W [[0.09999999999999999, 0.0, -0.09999999999999999], [0.0, 0.09999999999999999, -0.09999999999999999]]\nloss 1.0986122886681098 -> 0.9709346314716719\ntraining predictions [0, 1, 2] accuracy 1.0\nPASS\n",
+  "accelerators": "CUDA and Apple MPS not tested; CPU baseline verified.",
+  "browser_execution": "Not tested; HTML rendered with print renderer."
+}

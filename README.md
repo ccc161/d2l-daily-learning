@@ -19,8 +19,10 @@
 
 ## 当前状态
 
-ChatGPT Work 云端已交付至第 021/136 节。已推送 21 节，已确认完成 0 节；下一节为 022。代码、Notebook 顺序执行与课件打印验证范围见 [第 021 节验证记录](lessons/021/validation.json)。
+ChatGPT Work 云端已交付至第 022/136 节。已推送 22 节，已确认完成 0 节；下一节为 023。代码、Notebook 顺序执行与课件打印验证范围见 [第 022 节验证记录](lessons/022/validation.json)。
 
+- [第 022 节笔记](lessons/022/notes.html)
+- [第 022 节六页课件](lessons/022/slides.html)
 - [第 021 节笔记](lessons/021/notes.html)
 - [第 021 节六页课件](lessons/021/slides.html)
 - [第 020 节笔记](lessons/020/notes.html)
