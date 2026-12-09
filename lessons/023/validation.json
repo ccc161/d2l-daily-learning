@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-10",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float64",
+  "seed": 23,
+  "input": "Fixed synthetic validation logits; no fitting or independent test",
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells sequentially executed in two fresh Python processes, matching standalone stdout; saved outputs empty.",
+  "checks": [
+    "Independent scalar math.log replay of all sample CE, errors, confusion matrices and wrong-ID/confidence records",
+    "Batch sizes 1,2,3,4 match whole-set CE; explicit 3+1 equal-batch failure example",
+    "Input permutation leaves aggregate metrics unchanged",
+    "Column labels rejected",
+    "Missing-class recall marked NaN",
+    "Stable extreme-logit CE=2000",
+    "Predeclared task comparisons select C for error and A for CE",
+    "Reference code in answers HTML matches executed standalone answer"
+  ],
+  "metrics": {
+    "A": {
+      "ce": 0.6121919007930318,
+      "error": 0.25,
+      "accuracy": 0.75,
+      "confusion": [
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "wrong": [
+        {
+          "id": 103,
+          "true": 1,
+          "pred": 0,
+          "confidence": 0.6,
+          "ce": 0.916290731874155
+        }
+      ]
+    },
+    "B": {
+      "ce": 1.2303129332403926,
+      "error": 0.25,
+      "accuracy": 0.75,
+      "confusion": [
+        [
+          2,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "wrong": [
+        {
+          "id": 103,
+          "true": 1,
+          "pred": 0,
+          "confidence": 0.99,
+          "ce": 4.605170185988091
+        }
+      ]
+    },
+    "C": {
+      "ce": 0.6733445532637656,
+      "error": 0.0,
+      "accuracy": 1.0,
+      "confusion": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          2
+        ]
+      ],
+      "wrong": []
+    }
+  },
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 5,
+      "answers": 2,
+      "slides": 6
+    },
+    "visual_review": "Rendered slide pages 3 and 4 inspected: metric table and code are readable with no visible clipping."
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu CPU float64; synthetic validation predictions\nA CE=0.612192 error=0.25 accuracy=0.75\nconfusion true rows / predicted columns [[2, 0], [1, 1]]\nwrong samples [{'id': 103, 'true': 1, 'pred': 0, 'confidence': 0.6, 'ce': 0.916290731874155}]\nB CE=1.230313 error=0.25 accuracy=0.75\nconfusion true rows / predicted columns [[2, 0], [1, 1]]\nwrong samples [{'id': 103, 'true': 1, 'pred': 0, 'confidence': 0.99, 'ce': 4.605170185988091}]\nC CE=0.673345 error=0.00 accuracy=1.00\nconfusion true rows / predicted columns [[2, 0], [0, 2]]\nwrong samples []\ndecision objective -> C probability objective -> A\nB sample-weighted CE=1.230313; incorrect equal-batch mean=2.355265\nmajority baseline accuracy 0.9 recall [1.0, 0.0]\nstable extreme-logit CE 2000.0\nNo training, calibration fit, independent test or population guarantee in this illustration.\nPASS\n",
+  "actual_answer_stdout": "CE 0.8483073030032446 error 0.25\nconfusion [[1, 0], [1, 2]] wrong IDs [13]\nweighted CE 0.8483073030032446 incorrect batch mean 1.3330665663335115\nPASS\n",
+  "limitations": [
+    "Jupyter kernel/UI not tested; code cells checked using fresh Python processes.",
+    "CUDA and Apple MPS not tested.",
+    "Browser interaction not tested; print rendering checked.",
+    "Constructed predictions have no independent test or population performance claim."
+  ]
+}
