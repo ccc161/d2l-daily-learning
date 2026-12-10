@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>024 · 独立答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第024节独立参考答案</h1><p>自编答案；先完成再核对。</p><h2>Q1 概念</h2><p>协变量偏移保持P(Y|X)，标签偏移保持P(X|Y)。仅未标注X无法排除条件规则改变，例如X边际完全相同而Y规则翻转。标签偏移要求类条件稳定，不能只看P(Y)变化。</p><p>全数据fit让预处理看到验证/测试信息；重复实体可让模型记住身份而不是推广；事后特征在真实预测时点不可用。评估划分需对应部署目标，不是所有任务都机械按实体隔离。</p><h2>Q2 手算与完整代码</h2><p>源行和[.5,.5]，P(Y|X)=[[.6,.4],[.2,.8]]。用目标行权重[.8,.2]得到[[.48,.32],[.04,.16]]；h=X只在非对角格出错。源.2+.1=.3，目标.32+.04=.36。X比率[1.6,.4]，加权源错误=.2×1.6+.1×.4=.36。</p><pre>import torch
+import math
+torch.manual_seed(24)
+s=torch.tensor([[.3,.2],[.1,.4]],dtype=torch.float64)
+px=s.sum(1)
+new_px=torch.tensor([.8,.2],dtype=torch.float64)
+t=(s/px[:,None])*new_px[:,None]
+w=new_px/px
+loss=torch.tensor([[0.,1.],[1.,0.]],dtype=torch.float64)
+source_risk=float((s*loss).sum())
+target_risk=float((t*loss).sum())
+weighted=float((s*w[:,None]*loss).sum())
+assert torch.allclose(t,torch.tensor([[.48,.32],[.04,.16]],dtype=torch.float64))
+assert math.isclose(source_risk,.3) and math.isclose(target_risk,.36)
+assert math.isclose(weighted,.36)
+assert torch.allclose(w,torch.tensor([1.6,.4],dtype=torch.float64))
+train_groups=[1,1,2];val_groups=[2,3]
+assert set(train_groups)&amp;set(val_groups)=={2}
+# 同实体全部放同侧：实体1、2训练，实体3验证，两侧仍非空。
+fixed_train=[1,1,2,2];fixed_val=[3]
+assert fixed_train and fixed_val and not set(fixed_train)&amp;set(fixed_val)
+print(&#x27;target joint&#x27;,t.tolist())
+print(&#x27;source/target/weighted risks&#x27;,source_risk,target_risk,weighted)
+print(&#x27;weights&#x27;,w.tolist(),&#x27;original shared groups&#x27;,[2],&#x27;fixed shared groups&#x27;,[])
+print(&#x27;PASS&#x27;)
+</pre><h2>选做与边界</h2><p>源X概率0且目标大于0时应报支持集缺失，不能除零或靠裁剪假装解决。部署说明应写清预测时刻和标签产生时刻。权重在已知分布与明确假设下还原固定模型的风险，不代表重新训练改善，更不能证明真实世界鲁棒性。</p></main></body></html>

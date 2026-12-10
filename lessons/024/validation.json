@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-11",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float64",
+  "seed": 24,
+  "input": "Known synthetic joint distributions and 12 duplicate-entity records",
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells sequentially executed in two fresh Python processes, matching script stdout; saved outputs empty.",
+  "checks": [
+    "Independent Fraction arithmetic reproduces all target tables and fixed-classifier risks",
+    "Conditional invariance assertions for covariate, label and concept constructions",
+    "Covariate and label weights reproduce target risks under stated assumptions",
+    "Concept shift not corrected by X-only weights",
+    "Missing source support rejected; 0/0 unused mass returns zero",
+    "Independent scalar nearest-neighbor replay and group-overlap checks",
+    "Train-only centering and future-feature availability checked",
+    "Executed reference matches answers HTML code"
+  ],
+  "metrics": {
+    "fixed_classifier_risks": {
+      "source": 0.25,
+      "covariate": 0.3400000000000001,
+      "label": 0.17582417582417587,
+      "concept": 0.75
+    },
+    "covariate_weights": [
+      0.4,
+      1.6
+    ],
+    "label_weights": [
+      0.3076923076923077,
+      2.2857142857142865
+    ],
+    "record_split_accuracy": 1.0,
+    "group_split_accuracy": 0.3333333333333333,
+    "train_only_mean": 1.0,
+    "full_data_mean": 51.0
+  },
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 5,
+      "answers": 2,
+      "slides": 6
+    },
+    "visual_review": "Rendered slides 3 and 5 inspected: risk table and leakage audit table readable without visible clipping."
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu CPU float64; known synthetic distributions\nsource joint [[0.45, 0.05], [0.2, 0.3]]\ncovariate joint [[0.18000000000000002, 0.020000000000000004], [0.32000000000000006, 0.48]]\nlabel joint [[0.13846153846153847, 0.11428571428571431], [0.06153846153846154, 0.6857142857142858]]\nconcept joint [[0.05, 0.45], [0.3, 0.2]]\nfixed h(X)=X risks {'source': 0.25, 'covariate': 0.3400000000000001, 'label': 0.17582417582417587, 'concept': 0.75}\ncovariate weights [0.4, 1.6] weighted risk 0.3400000000000001\nlabel weights [0.3076923076923077, 2.2857142857142865] weighted risk 0.17582417582417587\nconcept: X-only weighting gives 0.25 target risk 0.75\nsupport mismatch correctly rejected\nrecord split accuracy 1.0 shared groups [0, 1, 2, 3, 4, 5]\ngroup split accuracy 0.3333333333333333 shared groups []\nOnly a duplicate-entity illustration, not a universal score-drop estimate.\ntrain-only mean 1.0 leaked full-data mean 51.0\nunavailable at prediction time ['final_outcome']\nKnown distributions demonstrate assumptions; unlabeled drift alone cannot identify every shift.\nPASS\n",
+  "actual_answer_stdout": "target joint [[0.48, 0.32000000000000006], [0.04000000000000001, 0.16000000000000003]]\nsource/target/weighted risks 0.30000000000000004 0.3600000000000001 0.3600000000000001\nweights [1.6, 0.4] original shared groups [2] fixed shared groups []\nPASS\n",
+  "limitations": [
+    "Jupyter kernel/UI not tested; code cells checked in fresh Python processes.",
+    "CUDA and Apple MPS not tested.",
+    "Browser interaction not tested; print rendering checked.",
+    "Known finite probability tables are exact toy expectations, not real deployment performance estimates.",
+    "Duplicate-entity accuracy gap is illustrative, not a universal effect size."
+  ]
+}
