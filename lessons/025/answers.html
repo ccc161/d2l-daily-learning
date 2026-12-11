@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>025 · 独立答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第025节独立参考答案</h1><p>自编答案；先做再看。</p><h2>Q1 小测</h2><ol><li>CE接logits(N,C)，标签(N,) int64，mean已按样本平均，不重复除N。</li><li>不保证：CE还评价真实类概率，高置信错误会被重罚；分类错误率只看argmax。</li><li>新实体任务按实体隔离；训练fit预处理，验证/测试只transform；协变量保持Y|X，标签偏移保持X|Y。未标注X不能排除概念改变。</li><li>W_eff=W1W2，b_eff=b1W2+b2；没有激活时仍是仿射，ReLU引入逐元素非线性。表达能力提高不代表一定学到或泛化。</li></ol><h2>Q2 手算与完整代码</h2><p>X的差值x1−x2为−2、2、0，因此H为[0,2]、[2,0]、[0,0]。Z=[0,2(H1+H2)−1]，得到[0,3]、[0,3]、[0,−1]；预测[1,1,0]。平均CE=[2·log(1+exp(−3))+log(1+exp(−1))]/3。参数12，ReLU无参数。</p><pre>import math
+import torch
+from torch import nn
+import torch.nn.functional as F
+torch.manual_seed(25)
+dtype=torch.float64
+X=torch.tensor([[-1.,1.],[2.,0.],[1.,1.]],dtype=dtype)
+y=torch.tensor([1,1,0],dtype=torch.int64)
+W1=torch.tensor([[1.,-1.],[-1.,1.]],dtype=dtype);b1=torch.zeros(2,dtype=dtype)
+W2=torch.tensor([[0.,2.],[0.,2.]],dtype=dtype);b2=torch.tensor([0.,-1.],dtype=dtype)
+H=torch.relu(X@W1+b1);Z=H@W2+b2
+assert H.tolist()==[[0.,2.],[2.,0.],[0.,0.]]
+assert Z.tolist()==[[0.,3.],[0.,3.],[0.,-1.]]
+assert Z.argmax(1).tolist()==[1,1,0]
+net=nn.Sequential(nn.Linear(2,2,dtype=dtype),nn.ReLU(),nn.Linear(2,2,dtype=dtype))
+with torch.no_grad():
+    net[0].weight.copy_(W1.T);net[0].bias.copy_(b1)
+    net[2].weight.copy_(W2.T);net[2].bias.copy_(b2)
+    assert torch.allclose(net(X),Z,atol=1e-12,rtol=0)
+assert sum(p.numel() for p in net.parameters())==12
+assert torch.allclose((X@W1+b1)@W2+b2,X@(W1@W2)+b1@W2+b2)
+ce=F.cross_entropy(Z,y)
+expected=(2*math.log1p(math.exp(-3))+math.log1p(math.exp(-1)))/3
+assert abs(float(ce)-expected)&lt;1e-12
+print(&#x27;H&#x27;,H.tolist(),&#x27;logits&#x27;,Z.tolist())
+print(&#x27;predictions&#x27;,Z.argmax(1).tolist(),&#x27;CE&#x27;,float(ce),&#x27;parameters&#x27;,12)
+print(&#x27;Constructed forward check only; no training or generalization claim.&#x27;)
+print(&#x27;PASS&#x27;)
+</pre><h2>选做与误区</h2><p>取W1(3,4)、W2(4,2)，合并后W_eff(3,2)，偏置须保留b1W2+b2。秩不超过隐藏宽度h，因此若h太小，反而可能限制等效映射。方阵中转置错误可能不报形状错，仍应按(out,in)约定复制。不加激活的同权重比较不等于训练最优线性基线；这只是前向构造验证。</p></main></body></html>

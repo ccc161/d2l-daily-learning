@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-12",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float64",
+  "seed": 25,
+  "input": "Four XOR truth-table rows; manually specified parameters; no training or independent test",
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells sequentially executed in two fresh Python processes, matching script stdout; saved outputs empty.",
+  "checks": [
+    "Independent scalar forward computes every hidden value, logit, predicted class and stable CE",
+    "81 additional grid points checked only for forward-function equality, not performance",
+    "Framework Linear/ReLU/Linear matches explicit matrix forward",
+    "Same-weight activation removal matches collapsed affine map",
+    "Non-square 3-to-4-to-2 affine framework transpose/collapse independently checked",
+    "Parameter count 12; no backward calls or parameter gradients",
+    "Review CE scalar check and rejection of column labels",
+    "Homework code in answers HTML equals executed reference"
+  ],
+  "metrics": {
+    "relu_four_point_accuracy": 1.0,
+    "relu_ce": 0.31326168751822286,
+    "no_activation_same_weight_accuracy": 0.5,
+    "no_activation_ce": 0.8132616875182229,
+    "framework_max_logit_difference": 0.0,
+    "parameters": 12
+  },
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 5,
+      "answers": 2,
+      "slides": 6
+    },
+    "visual_review": "Rendered slides 4 and 5 inspected: XOR diagram, formulas and result table readable with no visible clipping."
+  },
+  "actual_script_stdout": "column labels correctly rejected\nreview CE 0.1269280110429726 covariate target error 0.3400000000000001\nPyTorch 2.15.0+cpu CPU float64; fixed constructed weights, no training\nhidden H [[0.0, 0.0], [0.0, 1.0], [1.0, 0.0], [0.0, 0.0]]\nReLU logits [[0.0, -1.0], [0.0, 1.0], [0.0, 1.0], [0.0, -1.0]]\nReLU predictions [0, 1, 1, 0] four-point accuracy 1.0 CE 0.31326168751822286\nframework maximum logit difference 0.0 parameters 12\nno-activation predictions [0, 0, 0, 0] four-point accuracy 0.5 CE 0.8132616875182229\ncollapsed W [[0.0, 0.0], [0.0, 0.0]] collapsed b [0.0, -1.0]\nThis is a constructive representation example, not trained or independent-test performance.\nPASS\n",
+  "actual_answer_stdout": "H [[0.0, 2.0], [2.0, 0.0], [0.0, 0.0]] logits [[0.0, 3.0], [0.0, 3.0], [0.0, -1.0]]\npredictions [1, 1, 0] CE 0.13681213022190225 parameters 12\nConstructed forward check only; no training or generalization claim.\nPASS\n",
+  "limitations": [
+    "Jupyter kernel/UI not tested; cells checked in fresh Python processes.",
+    "CUDA and Apple MPS not tested.",
+    "Browser interaction not tested; print rendering checked.",
+    "Constructed weights show representation only, not optimization convergence or generalization.",
+    "No-activation score is this same-weight ablation, not an optimized affine baseline."
+  ]
+}
