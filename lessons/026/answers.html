@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>026 · 独立答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第026节独立参考答案</h1><p>自编答案；先做再看。</p><h2>Q1 概念</h2><p>ReLU在正侧导数1、负侧0，torch.relu在不可导点0约定取0。sigmoid导数s(1−s)，最大1/4；tanh导数1−t²，0处为1。饱和时输出靠近端点，导数趋近0，上游梯度经过链式乘法可能减小，但总梯度还与权重和深度等有关。</p><p>PyTorch默认累加.grad，因此每步需清理。参数更新用no_grad保留叶参数并避免把优化过程构建进图。训练四点100%仅是拟合，不能替代独立测试。手写的是参数、前向和更新，反向仍可由autograd完成。</p><h2>Q2 解析与完整代码</h2><p>预激活约[0,−.7]，H约[0,−.604368]。先在更新前计算Δ与D：dW2=HᵀΔ、db2=Δ沿行求和；dW1=XᵀD、db1=D沿行求和。单样本mean已除1，无需额外归约。四组梯度都核对完后，再一起更新，不能先更新W2再求隐藏层梯度。</p><pre>import torch
+import torch.nn.functional as F
+torch.manual_seed(26)
+dtype=torch.float64
+X=torch.tensor([[1.,-1.]],dtype=dtype);y=torch.tensor([1],dtype=torch.int64)
+W1=torch.tensor([[.2,-.1],[.3,.4]],dtype=dtype,requires_grad=True)
+b1=torch.tensor([.1,-.2],dtype=dtype,requires_grad=True)
+W2=torch.tensor([[.1,-.2],[.3,.2]],dtype=dtype,requires_grad=True)
+b2=torch.tensor([0.,.1],dtype=dtype,requires_grad=True)
+params=[W1,b1,W2,b2]
+h=torch.tanh(X@W1+b1);z=h@W2+b2
+loss=F.cross_entropy(z,y);before=float(loss.detach())
+loss.backward()
+with torch.no_grad():
+    delta=z.softmax(1)-F.one_hot(y,num_classes=2).to(dtype)
+    d=(delta@W2.T)*(1-h.square())
+    analytic=[X.T@d,d.sum(0),h.T@delta,delta.sum(0)]
+    for p,g in zip(params,analytic):
+        assert p.is_leaf and p.grad.shape==p.shape
+        assert torch.allclose(p.grad,g,atol=1e-10,rtol=0)
+    for p in params:p-=.1*p.grad
+    after=float(F.cross_entropy(torch.tanh(X@W1+b1)@W2+b2,y))
+assert after&lt;before
+print(&#x27;CE before/after&#x27;,before,after)
+print(&#x27;parameter shapes&#x27;,[list(p.shape) for p in params])
+print(&#x27;Single training example update only, not generalization.&#x27;)
+print(&#x27;PASS&#x27;)
+</pre><h2>选做与误区</h2><p>在非拐点对f(a±ε)作中心差分；ε过大有截断误差、过小有舍入误差。ReLU在0不可导，中心差分.5不等于框架必须选择.5。不要复用已有梯度的x来比较不同激活；不要把一次小步损失下降误解为所有学习率都稳定。</p></main></body></html>
