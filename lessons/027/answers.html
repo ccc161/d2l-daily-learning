@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>027 · 独立答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第027节独立参考答案</h1><p>自编答案；先完成作业再核对。</p><h2>Q1 概念</h2><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 355" role="img" aria-label="前向计算图：输入经过两次仿射与tanh产生logits，再与标签计算交叉熵" style="width:100%;max-width:600px"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#125553"/></marker></defs><g fill="#edf4f1" stroke="#125553"><rect x="220" y="5" width="250" height="38" rx="6"/><rect x="220" y="75" width="250" height="38" rx="6"/><rect x="220" y="145" width="250" height="38" rx="6"/><rect x="220" y="215" width="250" height="38" rx="6"/><rect x="220" y="295" width="250" height="38" rx="6"/><rect x="5" y="75" width="175" height="38" rx="6"/><rect x="5" y="215" width="175" height="38" rx="6"/><rect x="510" y="295" width="130" height="38" rx="6"/></g><g stroke="#125553" stroke-width="2" marker-end="url(#arrow)"><path d="M345 43V75"/><path d="M345 113V145"/><path d="M345 183V215"/><path d="M345 253V295"/><path d="M180 94H220"/><path d="M180 234H220"/><path d="M510 314H470"/></g><g fill="#173b3a" font-family="sans-serif" font-size="14" text-anchor="middle"><text x="345" y="29">X : (N,2)</text><text x="345" y="99">A = XW1+b1 : (N,8)</text><text x="345" y="169">H = tanh(A) : (N,8)</text><text x="345" y="239">Z = HW2+b2 : (N,2)</text><text x="345" y="319">L = CE(Z,y) : scalar</text><text x="92" y="99">W1 (2,8), b1 (8,)</text><text x="92" y="239">W2 (8,2), b2 (2,)</text><text x="575" y="319">y : (N,) int64</text></g></svg><p>作业用h=3，因此图中的8改3，其余依赖相同。W1(d,h)对应Linear.weight(h,d)，W2(h,C)对应(C,h)，均需转置；偏置原样复制。Sequential注册参数并串联前向，不自动添加softmax。</p><p>eval改变特定模块行为，不关闭梯度记录；no_grad关闭作用域求导记录但不改模块模式。仅argmax相等可能隐藏概率分数和梯度的差异，应逐节点核对数值。单样本保持(1,2)可继续统一用(N,d)与标签(N,)约定。</p><h2>Q2 前向核对与完整代码</h2><p>2→3→2参数数为2×3+3+3×2+2=17。A=XW1+b1，H=tanh(A)，Z=HW2+b2；逐样本标量循环独立核对矩阵计算，并用稳定logsumexp计算平均CE。此作业不更新参数，不是测试集性能。</p><pre>import math
+import torch
+from torch import nn
+import torch.nn.functional as F
+torch.manual_seed(27)
+dtype=torch.float64
+X=torch.tensor([[1.,-1.],[0.,2.]],dtype=dtype);y=torch.tensor([1,0],dtype=torch.int64)
+W1=torch.tensor([[.2,-.1,.3],[.4,.5,-.2]],dtype=dtype)
+b1=torch.tensor([.1,-.2,.05],dtype=dtype)
+W2=torch.tensor([[.3,-.1],[.2,.4],[-.5,.2]],dtype=dtype)
+b2=torch.tensor([.05,-.05],dtype=dtype)
+A=X@W1+b1;H=torch.tanh(A);Z=H@W2+b2
+net=nn.Sequential(nn.Linear(2,3,dtype=dtype),nn.Tanh(),nn.Linear(3,2,dtype=dtype))
+with torch.no_grad():
+    net[0].weight.copy_(W1.T);net[0].bias.copy_(b1)
+    net[2].weight.copy_(W2.T);net[2].bias.copy_(b2)
+    assert torch.allclose(net[0](X),A,atol=1e-12,rtol=0)
+    assert torch.allclose(net[1](net[0](X)),H,atol=1e-12,rtol=0)
+    assert torch.allclose(net(X),Z,atol=1e-12,rtol=0)
+assert sum(p.numel() for p in net.parameters())==17
+scalar_logits=[]
+for row in X.tolist():
+    h=[math.tanh(sum(row[i]*float(W1[i,j]) for i in range(2))+float(b1[j])) for j in range(3)]
+    scalar_logits.append([sum(h[j]*float(W2[j,c]) for j in range(3))+float(b2[c]) for c in range(2)])
+assert torch.allclose(Z,torch.tensor(scalar_logits,dtype=dtype),atol=1e-12,rtol=0)
+expected=sum(max(z)+math.log(sum(math.exp(v-max(z)) for v in z))-z[t] for z,t in zip(scalar_logits,y.tolist()))/2
+loss=F.cross_entropy(Z,y)
+assert abs(float(loss)-expected)&lt;1e-12
+print(&#x27;shapes&#x27;,list(A.shape),list(H.shape),list(Z.shape),list(loss.shape))
+print(&#x27;logits&#x27;,Z.tolist(),&#x27;CE&#x27;,float(loss),&#x27;parameters&#x27;,17)
+print(&#x27;PASS&#x27;)
+</pre><h2>选做与误区</h2><p>eval后直接net(X)仍可能requires_grad=True；no_grad作用域内新结果为False。含Dropout时train与eval输出可不同，不能用两种模式的差异直接判实现错误。日志用detach保存，训练前向不能随意detach。优化器应绑定已注册参数，复制数值不等于替换Parameter。</p></main></body></html>

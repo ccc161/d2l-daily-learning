@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-14",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float64",
+  "seeds": {
+    "W1": 26,
+    "W2": 27
+  },
+  "input": "Same initialized 2-8-2 tanh model as lesson 026, four XOR training rows, one SGD update only",
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells sequentially executed in two fresh Python processes, matching standalone stdout; saved outputs empty.",
+  "checks": [
+    "Independent scalar loop reproduces every initial A/H/Z value and mean CE",
+    "Explicit weight-transpose mappings checked for values and gradients",
+    "Analytic tanh/CE gradients independently reproduce the single SGD update without backward/optimizer",
+    "Updated CE independently confirmed with scalar logsumexp",
+    "Four named registered parameters and 42 count verified",
+    "Batch sizes 1,3,4 produce same concatenated forward outputs",
+    "eval preserves gradient tracking; no_grad disables it; Linear/Tanh train/eval values match",
+    "Column targets rejected",
+    "Executed independent reference matches answers HTML code"
+  ],
+  "metrics": {
+    "before_ce": 0.7572857143965009,
+    "after_one_update_ce": 0.7205270404456617,
+    "maximum_gradient_difference": 1.1102230246251565e-16,
+    "maximum_parameter_difference": 1.1102230246251565e-16,
+    "maximum_analytic_update_difference": 2.7755575615628914e-17,
+    "parameters": 42,
+    "learning_rate": 0.2,
+    "updates": 1
+  },
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 3,
+      "slides": 6
+    },
+    "visual_review": "Rendered slides 3 and 4 inspected: dependency graph, parameter/label arrows and code readable without visible clipping."
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu CPU float64; same initial model as lesson 026\nnamed parameter shapes [('hidden.weight', [8, 2]), ('hidden.bias', [8]), ('output.weight', [2, 8]), ('output.bias', [2])]\nforward node shapes {'X': [4, 2], 'A': [4, 8], 'H': [4, 8], 'Z': [4, 2], 'L': []}\nfirst-row A [0.843455864619189, -0.7307192036177586, -0.8003449494713505, 0.4851827581236159, -1.5421953241790836, 0.26294886607225587, -0.4659860912188193, -0.4742860412243257]\nfirst-row H [0.6876351806910677, -0.6235051536877011, -0.6642295718817963, 0.45038469387186364, -0.912488525861737, 0.2570516319404719, -0.43495045440799046, -0.44165584324125207]\ninitial logits [[-1.0167329526123354, -0.5814682895173933], [-0.03239963002412767, 0.8992230271654602], [0.03239963002412767, -0.8992230271654602], [1.0167329526123354, 0.5814682895173933]]\ninitial CE 0.7572857143965009 predictions [1, 1, 0, 0]\ngradient maximum difference 1.1102230246251565e-16\none-update parameter maximum difference 1.1102230246251565e-16\nCE before/after one SGD update 0.7572857143965009 0.7205270404456617\neval requires_grad True no_grad requires_grad False\nOne-update equivalence on four training rows; no validation/test or generalization claim.\nPASS\n",
+  "actual_answer_stdout": "shapes [2, 3] [2, 3] [2, 2] []\nlogits [[-0.3629678580361742, -0.205543866406597], [0.5658844872814434, 0.07670981221997068]] CE 0.5478537734379175 parameters 17\nPASS\n",
+  "limitations": [
+    "Jupyter kernel/UI not tested; code cells checked in fresh Python processes.",
+    "CUDA and Apple MPS not tested.",
+    "Browser interaction not tested; print rendering checked.",
+    "Four training rows and one update only; no validation or independent test performance.",
+    "Diagram is a self-drawn forward-dependency graph, not an autograd-node dump."
+  ]
+}
