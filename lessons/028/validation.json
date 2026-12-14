@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-15",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float64",
+  "seed": 28,
+  "input": "Fixed two-row 2-3-2 tanh model and scalar gradient chains; no training or parameter updates",
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells sequentially executed in two fresh Python processes, matching standalone stdout; saved outputs empty.",
+  "checks": [
+    "Pure scalar math objective matches tensor CE plus L2 branch",
+    "Centered finite differences check 17 parameters, 4 inputs and 16 A/H/Z intermediate elements (37 checks)",
+    "Analytic dZ/dH/dA and parameter/input gradients match autograd elementwise",
+    "L and R upstream branch gradients both equal one",
+    "All parameter values unchanged after differentiation",
+    "Independent rational powers confirm all nine linear-chain input gradients; all intermediate chain gradients checked",
+    "Independent scalar sigmoid derivative product matches ten-layer input gradient",
+    "Executed independent answer equals code in answers HTML"
+  ],
+  "metrics": {
+    "data_loss": 0.5478537734379175,
+    "regularizer": 0.05900000000000001,
+    "objective": 0.6068537734379176,
+    "maximum_analytic_gradient_difference": 0.0,
+    "maximum_finite_difference_error": 1.2259004922299255e-10,
+    "finite_difference_elements": 37,
+    "sigmoid_ten_layer_input_gradient": 3.8752202320832585e-07
+  },
+  "chain_results": [
+    {
+      "gain": 0.5,
+      "depth": 1,
+      "input_gradient": 0.5,
+      "output": 0.5
+    },
+    {
+      "gain": 0.5,
+      "depth": 10,
+      "input_gradient": 0.0009765625,
+      "output": 0.0009765625
+    },
+    {
+      "gain": 0.5,
+      "depth": 40,
+      "input_gradient": 9.094947017729282e-13,
+      "output": 9.094947017729282e-13
+    },
+    {
+      "gain": 1.0,
+      "depth": 1,
+      "input_gradient": 1.0,
+      "output": 1.0
+    },
+    {
+      "gain": 1.0,
+      "depth": 10,
+      "input_gradient": 1.0,
+      "output": 1.0
+    },
+    {
+      "gain": 1.0,
+      "depth": 40,
+      "input_gradient": 1.0,
+      "output": 1.0
+    },
+    {
+      "gain": 2.0,
+      "depth": 1,
+      "input_gradient": 2.0,
+      "output": 2.0
+    },
+    {
+      "gain": 2.0,
+      "depth": 10,
+      "input_gradient": 1024.0,
+      "output": 1024.0
+    },
+    {
+      "gain": 2.0,
+      "depth": 40,
+      "input_gradient": 1099511627776.0,
+      "output": 1099511627776.0
+    }
+  ],
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 2,
+      "slides": 6
+    },
+    "visual_review": "Rendered slides 2 and 4 inspected: reverse dependency graph, regularization branch, chain formulas and magnitude table readable without visible clipping."
+  },
+  "actual_script_stdout": "PyTorch 2.15.0+cpu CPU float64; no training or parameter update\nL/R/J 0.5478537734379175 0.05900000000000001 0.6068537734379176\nnode shapes {'A': [2, 3], 'H': [2, 3], 'Z': [2, 2], 'L': [], 'R': []}\ndJ/dL and dJ/dR 1.0 1.0\ngradient A shape [2, 3] norm 0.1983256698588171\ngradient H shape [2, 3] norm 0.2480659196066801\ngradient Z shape [2, 2] norm 0.4223354682477222\ngradient W1 shape [2, 3] norm 0.4062299289968157\ngradient b1 shape [3] norm 0.05447854931525489\ngradient W2 shape [3, 2] norm 0.49997715070327114\ngradient b2 shape [2] norm 0.05701901654325499\ngradient X shape [2, 2] norm 0.06294612481484227\nmaximum manual/autograd gradient difference 0.0\nlinear chain {'gain': 0.5, 'depth': 1, 'input_gradient': 0.5, 'output': 0.5}\nlinear chain {'gain': 0.5, 'depth': 10, 'input_gradient': 0.0009765625, 'output': 0.0009765625}\nlinear chain {'gain': 0.5, 'depth': 40, 'input_gradient': 9.094947017729282e-13, 'output': 9.094947017729282e-13}\nlinear chain {'gain': 1.0, 'depth': 1, 'input_gradient': 1.0, 'output': 1.0}\nlinear chain {'gain': 1.0, 'depth': 10, 'input_gradient': 1.0, 'output': 1.0}\nlinear chain {'gain': 1.0, 'depth': 40, 'input_gradient': 1.0, 'output': 1.0}\nlinear chain {'gain': 2.0, 'depth': 1, 'input_gradient': 2.0, 'output': 2.0}\nlinear chain {'gain': 2.0, 'depth': 10, 'input_gradient': 1024.0, 'output': 1024.0}\nlinear chain {'gain': 2.0, 'depth': 40, 'input_gradient': 1099511627776.0, 'output': 1099511627776.0}\nten sigmoid layers input gradient 3.8752202320832585e-07 product 3.8752202320832585e-07\nAll tested numbers finite: small/large gradients here are not underflow/overflow.\nFixed differentiation probes only: no training, validation, independent test or convergence claim.\nPASS\n",
+  "actual_answer_stdout": "objective 0.05353305264381074 parameter gradients [-0.021991207750011676, -0.050995603875005846, -0.06829315557538096, -0.2388851299005894]\neight-layer input gradient 0.00390625\nFixed derivative checks only; no optimization or test performance.\nPASS\n",
+  "limitations": [
+    "Jupyter kernel/UI not tested; code cells checked in fresh Python processes.",
+    "CUDA and Apple MPS not tested.",
+    "Browser interaction not tested; print rendering checked.",
+    "Fixed derivatives only, not training, optimization convergence or independent test performance.",
+    "Scalar chain illustrates local derivative products, not every direction in a matrix-valued deep network."
+  ]
+}
