@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>029 · 独立答案</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第029节独立参考答案</h1><p>自编答案；先做再核对。</p><h2>Q1 概念</h2><p>fan_in/out分别为层的输入/输出宽度。Xavier normal标准差sqrt(2/(fan_in+fan_out))，本例sqrt(2/32)=.25。小权重可能让激活几乎全0，虽不饱和却信号很弱；大权重可让tanh靠近±1且局部导数小。</p><p>准确率只看argmax，CE还关注真实类概率；某些高置信错误可拉高CE而准确率不明显下降。检查点已经用验证分数挑选，这个分数不能当独立测试。初始化尺度有利于优化，不保证泛化。</p><h2>Q2 代码与诊断</h2><p>验证CE最小为.55，对应第10步，所选点差距.15。其后训练损失继续下降而验证损失回升，是给定表的过拟合信号。初始化小题仅改变σ，保持相同方向和输入，并对全部元素以correction=0计算标准差。</p><pre>import math
+import torch
+steps=[0,10,20,30]
+train=[.69,.40,.20,.10];val=[.70,.55,.58,.75]
+i=min(range(len(steps)),key=lambda i:(val[i],steps[i]))
+assert steps[i]==10 and abs((val[i]-train[i])-.15)&lt;1e-12
+x=torch.tensor([[1.,-1.],[-1.,1.]],dtype=torch.float64)
+w=torch.tensor([[1.,.5],[-.5,1.]],dtype=torch.float64)
+for sigma in [.1,1.]:
+    h=torch.tanh(x@(sigma*w))
+    scalar=[[math.tanh(sum(float(row[k])*sigma*float(w[k,j]) for k in range(2))) for j in range(2)] for row in x.tolist()]
+    assert torch.allclose(h,torch.tensor(scalar,dtype=torch.float64),atol=1e-12,rtol=0)
+    flat=[v for row in scalar for v in row];mean=sum(flat)/len(flat)
+    std=math.sqrt(sum((v-mean)**2 for v in flat)/len(flat))
+    sat=sum(abs(v)&gt;.95 for v in flat)/len(flat)
+    assert abs(float(h.std(correction=0))-std)&lt;1e-12
+    assert float((h.abs()&gt;.95).double().mean())==sat
+    print(&#x27;sigma&#x27;,sigma,&#x27;activation std&#x27;,std,&#x27;saturation&#x27;,sat)
+print(&#x27;selected step&#x27;,steps[i],&#x27;validation CE&#x27;,val[i],&#x27;gap&#x27;,val[i]-train[i])
+print(&#x27;Exercise table is constructed, not measured model performance.&#x27;)
+print(&#x27;PASS&#x27;)
+</pre><h2>选做与误区</h2><p>保存时用{k:v.detach().clone() for k,v in net.state_dict().items()}以免后续更新污染副本。可预设min_delta=某阈值与patience=若干次检查，无改善就终止，再恢复已保存最佳点；阈值和耐心值不能事后挑选测试表现。本课完整曲线并非实际执行早停。</p></main></body></html>

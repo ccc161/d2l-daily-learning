@@ -1,0 +1,301 @@
+{
+  "date": "2026-12-16",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float64",
+  "seeds": {
+    "probe_input": 29,
+    "probe_weights": [
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "training": 35,
+    "validation": 36,
+    "model": 37
+  },
+  "script": "passed",
+  "reference_answer": "passed",
+  "notebook_schema": "passed",
+  "notebook_execution": "Four code cells sequentially executed in two fresh Python processes, matching standalone stdout; saved outputs empty.",
+  "checks": [
+    "Pure scalar tanh/matrix loops independently reproduce all 15 layers and population statistics",
+    "Analytic backpropagation and explicit Adam equations replay all 400 updates without autograd or torch.optim",
+    "Train/validation CE and accuracy match at every step; final parameters match",
+    "Final and selected model CE independently computed with scalar logsumexp",
+    "Same data mechanism with independent seeds, no exact duplicate input rows",
+    "Validation CE rule selects step 12; checkpoint clone differs from final state and restores recorded metric",
+    "Executed independent answer matches answers HTML code",
+    "SVG XML and local HTML links checked"
+  ],
+  "metrics": {
+    "probe_maximum_scalar_error": 4.884981308350689e-15,
+    "maximum_replayed_curve_ce_error": 8.215650382226158e-14,
+    "maximum_replayed_parameter_error": 9.641731857357172e-13,
+    "initial": {
+      "step": 0,
+      "train": {
+        "ce": 0.6969889153254695,
+        "accuracy": 0.5
+      },
+      "validation": {
+        "ce": 0.6887115615943525,
+        "accuracy": 0.65
+      }
+    },
+    "final": {
+      "step": 400,
+      "train": {
+        "ce": 0.0004255586596093401,
+        "accuracy": 1.0
+      },
+      "validation": {
+        "ce": 3.7231759082026543,
+        "accuracy": 0.68125
+      }
+    },
+    "selected_step": 12,
+    "selected_validation": {
+      "ce": 0.6207493690918306,
+      "accuracy": 0.68125
+    },
+    "parameters": 1218,
+    "updates": 400,
+    "train_label_flips": 4,
+    "validation_label_flips": 32
+  },
+  "probe_results": {
+    "small": [
+      {
+        "layer": 1,
+        "pre_std": 0.04089898874641437,
+        "activation_mean": -0.0008892414482304905,
+        "activation_std": 0.040828812991523813,
+        "saturation": 0.0,
+        "mean_local_derivative": 0.99833221727935
+      },
+      {
+        "layer": 2,
+        "pre_std": 0.001552838077378328,
+        "activation_mean": -5.20074544196772e-05,
+        "activation_std": 0.001552833070136293,
+        "saturation": 0.0,
+        "mean_local_derivative": 0.9999975860046808
+      },
+      {
+        "layer": 3,
+        "pre_std": 6.364512677158191e-05,
+        "activation_mean": -7.39459137904474e-07,
+        "activation_std": 6.364512637897437e-05,
+        "saturation": 0.0,
+        "mean_local_derivative": 0.9999999959487511
+      },
+      {
+        "layer": 4,
+        "pre_std": 2.5898994289842303e-06,
+        "activation_mean": -1.6444039038798567e-08,
+        "activation_std": 2.5898994289486147e-06,
+        "saturation": 0.0,
+        "mean_local_derivative": 0.9999999999932921
+      },
+      {
+        "layer": 5,
+        "pre_std": 8.458342343468541e-08,
+        "activation_mean": 1.7305925523382757e-09,
+        "activation_std": 8.458342343468464e-08,
+        "saturation": 0.0,
+        "mean_local_derivative": 0.999999999999993
+      }
+    ],
+    "xavier": [
+      {
+        "layer": 1,
+        "pre_std": 1.022474718660359,
+        "activation_mean": -0.012075330216208376,
+        "activation_std": 0.632739120051856,
+        "saturation": 0.072265625,
+        "mean_local_derivative": 0.5994953923561738
+      },
+      {
+        "layer": 2,
+        "pre_std": 0.5972251281835043,
+        "activation_mean": -0.014132780278670706,
+        "activation_std": 0.4637087099421136,
+        "saturation": 0.0048828125,
+        "mean_local_derivative": 0.7847744968454156
+      },
+      {
+        "layer": 3,
+        "pre_std": 0.48606153067722263,
+        "activation_mean": -0.0076095666799726545,
+        "activation_std": 0.402362443190813,
+        "saturation": 0.00048828125,
+        "mean_local_derivative": 0.8380465588044632
+      },
+      {
+        "layer": 4,
+        "pre_std": 0.41185851637400844,
+        "activation_mean": 0.001648827094015158,
+        "activation_std": 0.3503918983910726,
+        "saturation": 0.0,
+        "mean_local_derivative": 0.8772227989111148
+      },
+      {
+        "layer": 5,
+        "pre_std": 0.3064600701171938,
+        "activation_mean": 0.0011366514969081273,
+        "activation_std": 0.2846823480789399,
+        "saturation": 0.0,
+        "mean_local_derivative": 0.9189546687156357
+      }
+    ],
+    "large": [
+      {
+        "layer": 1,
+        "pre_std": 4.089898874641436,
+        "activation_mean": -0.013196015782167888,
+        "activation_std": 0.9003462750105902,
+        "saturation": 0.6552734375,
+        "mean_local_derivative": 0.18920245024203294
+      },
+      {
+        "layer": 2,
+        "pre_std": 3.450708267496187,
+        "activation_mean": -0.023916557486306434,
+        "activation_std": 0.8806752433944128,
+        "saturation": 0.59326171875,
+        "mean_local_derivative": 0.22383911395019612
+      },
+      {
+        "layer": 3,
+        "pre_std": 3.764439000341785,
+        "activation_mean": 0.0030157415274038504,
+        "activation_std": 0.8900682823320718,
+        "saturation": 0.61865234375,
+        "mean_local_derivative": 0.20776935808947572
+      },
+      {
+        "layer": 4,
+        "pre_std": 3.6653164494934054,
+        "activation_mean": 0.0039075311917799675,
+        "activation_std": 0.8871810261201883,
+        "saturation": 0.611328125,
+        "mean_local_derivative": 0.2128945580923141
+      },
+      {
+        "layer": 5,
+        "pre_std": 3.286366556685501,
+        "activation_mean": -0.021118820357878106,
+        "activation_std": 0.8746328752279221,
+        "saturation": 0.58349609375,
+        "mean_local_derivative": 0.23457132899723004
+      }
+    ]
+  },
+  "history": [
+    {
+      "step": 0,
+      "train": {
+        "ce": 0.6969889153254695,
+        "accuracy": 0.5
+      },
+      "validation": {
+        "ce": 0.6887115615943525,
+        "accuracy": 0.65
+      }
+    },
+    {
+      "step": 10,
+      "train": {
+        "ce": 0.490126979649319,
+        "accuracy": 0.6666666666666666
+      },
+      "validation": {
+        "ce": 0.6298681963951599,
+        "accuracy": 0.6375
+      }
+    },
+    {
+      "step": 12,
+      "train": {
+        "ce": 0.41971748636429496,
+        "accuracy": 0.7916666666666666
+      },
+      "validation": {
+        "ce": 0.6207493690918306,
+        "accuracy": 0.68125
+      }
+    },
+    {
+      "step": 50,
+      "train": {
+        "ce": 0.09954694700104122,
+        "accuracy": 0.9583333333333334
+      },
+      "validation": {
+        "ce": 2.1365926023196358,
+        "accuracy": 0.65625
+      }
+    },
+    {
+      "step": 100,
+      "train": {
+        "ce": 0.010176428155824082,
+        "accuracy": 1.0
+      },
+      "validation": {
+        "ce": 2.734264004388967,
+        "accuracy": 0.6625
+      }
+    },
+    {
+      "step": 200,
+      "train": {
+        "ce": 0.001594966292215617,
+        "accuracy": 1.0
+      },
+      "validation": {
+        "ce": 3.3418699143843895,
+        "accuracy": 0.6625
+      }
+    },
+    {
+      "step": 400,
+      "train": {
+        "ce": 0.0004255586596093401,
+        "accuracy": 1.0
+      },
+      "validation": {
+        "ce": 3.7231759082026543,
+        "accuracy": 0.68125
+      }
+    }
+  ],
+  "html_print_rendering": {
+    "renderer": "WeasyPrint 70.0",
+    "pages": {
+      "notes": 6,
+      "answers": 2,
+      "slides": 6
+    },
+    "visual_review": "Rendered slides 3 and 4 inspected: initialization and CE plots, axis labels and checkpoint table readable without visible clipping."
+  },
+  "figure": {
+    "file": "diagnostics.svg",
+    "renderer": "Matplotlib",
+    "data": "Actual probe and training/validation history from this run"
+  },
+  "actual_script_stdout": "initialization small sigma 0.01 layer1 {'layer': 1, 'pre_std': 0.04089898874641437, 'activation_mean': -0.0008892414482304905, 'activation_std': 0.040828812991523813, 'saturation': 0.0, 'mean_local_derivative': 0.99833221727935} layer5 {'layer': 5, 'pre_std': 8.458342343468541e-08, 'activation_mean': 1.7305925523382757e-09, 'activation_std': 8.458342343468464e-08, 'saturation': 0.0, 'mean_local_derivative': 0.999999999999993}\ninitialization xavier sigma 0.25 layer1 {'layer': 1, 'pre_std': 1.022474718660359, 'activation_mean': -0.012075330216208376, 'activation_std': 0.632739120051856, 'saturation': 0.072265625, 'mean_local_derivative': 0.5994953923561738} layer5 {'layer': 5, 'pre_std': 0.3064600701171938, 'activation_mean': 0.0011366514969081273, 'activation_std': 0.2846823480789399, 'saturation': 0.0, 'mean_local_derivative': 0.9189546687156357}\ninitialization large sigma 1.0 layer1 {'layer': 1, 'pre_std': 4.089898874641436, 'activation_mean': -0.013196015782167888, 'activation_std': 0.9003462750105902, 'saturation': 0.6552734375, 'mean_local_derivative': 0.18920245024203294} layer5 {'layer': 5, 'pre_std': 3.286366556685501, 'activation_mean': -0.021118820357878106, 'activation_std': 0.8746328752279221, 'saturation': 0.58349609375, 'mean_local_derivative': 0.23457132899723004}\nPyTorch 2.15.0+cpu CPU float64\nstep 0 train {'ce': 0.6969889153254695, 'accuracy': 0.5} validation {'ce': 0.6887115615943525, 'accuracy': 0.65}\nstep 10 train {'ce': 0.490126979649319, 'accuracy': 0.6666666666666666} validation {'ce': 0.6298681963951599, 'accuracy': 0.6375}\nstep 50 train {'ce': 0.09954694700104122, 'accuracy': 0.9583333333333334} validation {'ce': 2.1365926023196358, 'accuracy': 0.65625}\nstep 100 train {'ce': 0.010176428155824082, 'accuracy': 1.0} validation {'ce': 2.734264004388967, 'accuracy': 0.6625}\nstep 200 train {'ce': 0.001594966292215617, 'accuracy': 1.0} validation {'ce': 3.3418699143843895, 'accuracy': 0.6625}\nstep 400 train {'ce': 0.0004255586596093401, 'accuracy': 1.0} validation {'ce': 3.7231759082026543, 'accuracy': 0.68125}\nselected checkpoint 12 validation {'ce': 0.6207493690918306, 'accuracy': 0.68125}\nactual label flips train/validation 4 32\nfinal CE gap 3.722750349543045\nFinal and selected models have the same 1218-parameter architecture.\nCheckpoint chosen using validation CE, so this validation score is not an independent test.\nInitialization probe has no labels or fitting; training is a separate experiment.\nOne fixed noisy synthetic run; no universal model-size, initializer or generalization claim.\nPASS\n",
+  "actual_answer_stdout": "sigma 0.1 activation std 0.11104636974131271 saturation 0.0\nsigma 1.0 activation std 0.718625642497686 saturation 0.0\nselected step 10 validation CE 0.55 gap 0.15000000000000002\nExercise table is constructed, not measured model performance.\nPASS\n",
+  "limitations": [
+    "Jupyter kernel/UI not tested; cells checked in fresh Python processes.",
+    "CUDA and Apple MPS not tested.",
+    "Browser interaction not tested; print rendering checked.",
+    "One fixed noisy synthetic run, no independent test or general initializer/model-size ranking.",
+    "400-step budget completed; validation checkpoint selected retrospectively; patience-based early termination not run."
+  ],
+  "history_scope": "Selected checkpoints recorded publicly; all 401 states checked during validation. lesson.py reproduces full history."
+}
