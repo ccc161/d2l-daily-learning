@@ -1,0 +1,181 @@
+{
+  "date": "2026-12-17",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float64",
+  "script": "passed in an isolated directory",
+  "notebook": "Validated schema and executed every code cell with IPython in two fresh processes without the standalone script present. Stdout exactly matched standalone script.",
+  "answer": "Executed the code extracted directly from answers.html",
+  "checks": [
+    "Dropout p=0/p=1, empirical mean and masking fraction",
+    "Mask-conditioned gradients and train/eval versus no_grad",
+    "Paired initial parameters and identical data",
+    "All 401 recorded steps per model finite",
+    "Independent scalar logsumexp and accuracy at endpoint",
+    "p=0 reproduced lesson 029 baseline endpoint",
+    "HTML local links and six-page print rendering"
+  ],
+  "probe": {
+    "means": [
+      1.00390625,
+      1.990234375,
+      -3.0146484375,
+      4.025390625
+    ],
+    "drop_fraction": 0.248077392578125
+  },
+  "histories": {
+    "p=0": {
+      "checkpoints": [
+        {
+          "step": 0,
+          "train": {
+            "ce": 0.6969889153254695,
+            "accuracy": 0.5
+          },
+          "validation": {
+            "ce": 0.6887115615943525,
+            "accuracy": 0.65
+          }
+        },
+        {
+          "step": 50,
+          "train": {
+            "ce": 0.0995469470010426,
+            "accuracy": 0.9583333333333334
+          },
+          "validation": {
+            "ce": 2.13659260231963,
+            "accuracy": 0.65625
+          }
+        },
+        {
+          "step": 100,
+          "train": {
+            "ce": 0.010176428155822497,
+            "accuracy": 1.0
+          },
+          "validation": {
+            "ce": 2.7342640043890265,
+            "accuracy": 0.6625
+          }
+        },
+        {
+          "step": 200,
+          "train": {
+            "ce": 0.0015949662922158832,
+            "accuracy": 1.0
+          },
+          "validation": {
+            "ce": 3.341869914384322,
+            "accuracy": 0.6625
+          }
+        },
+        {
+          "step": 400,
+          "train": {
+            "ce": 0.0004255586596094325,
+            "accuracy": 1.0
+          },
+          "validation": {
+            "ce": 3.7231759082025895,
+            "accuracy": 0.68125
+          }
+        }
+      ],
+      "best_validation_ce": {
+        "step": 12,
+        "train": {
+          "ce": 0.4197174863642951,
+          "accuracy": 0.7916666666666666
+        },
+        "validation": {
+          "ce": 0.6207493690918308,
+          "accuracy": 0.68125
+        }
+      }
+    },
+    "p=0.25": {
+      "checkpoints": [
+        {
+          "step": 0,
+          "train": {
+            "ce": 0.6969889153254695,
+            "accuracy": 0.5
+          },
+          "validation": {
+            "ce": 0.6887115615943525,
+            "accuracy": 0.65
+          }
+        },
+        {
+          "step": 50,
+          "train": {
+            "ce": 0.3139530187637165,
+            "accuracy": 0.8333333333333334
+          },
+          "validation": {
+            "ce": 0.7975911180525135,
+            "accuracy": 0.73125
+          }
+        },
+        {
+          "step": 100,
+          "train": {
+            "ce": 0.24335170142630447,
+            "accuracy": 0.875
+          },
+          "validation": {
+            "ce": 1.0321371801355643,
+            "accuracy": 0.65625
+          }
+        },
+        {
+          "step": 200,
+          "train": {
+            "ce": 0.12643609198202985,
+            "accuracy": 0.9583333333333334
+          },
+          "validation": {
+            "ce": 1.2262667236653548,
+            "accuracy": 0.675
+          }
+        },
+        {
+          "step": 400,
+          "train": {
+            "ce": 0.11476688313570166,
+            "accuracy": 0.9583333333333334
+          },
+          "validation": {
+            "ce": 1.4215224773393917,
+            "accuracy": 0.65625
+          }
+        }
+      ],
+      "best_validation_ce": {
+        "step": 20,
+        "train": {
+          "ce": 0.3970088199818262,
+          "accuracy": 0.8333333333333334
+        },
+        "validation": {
+          "ce": 0.6235772935061157,
+          "accuracy": 0.68125
+        }
+      }
+    }
+  },
+  "html_print_pages": {
+    "notes": 4,
+    "answers": 2,
+    "slides": 6
+  },
+  "limitations": [
+    "The sandbox denied Jupyter kernel TCP and IPC socket binds. Execution verified via fresh IPython processes, without a browser interface.",
+    "CPU verified. CUDA and MPS were not exercised.",
+    "Single paired synthetic run, no independent test set or cross-seed estimate."
+  ],
+  "visual_review": "Inspected rendered slide pages 2 and 4. Mask flow and measured comparison table are legible."
+}

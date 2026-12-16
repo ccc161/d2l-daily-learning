@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>030 · Dropout</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第030/136节 Dropout 的训练与推理及正则化对照</h1>
+<p>先修029的训练与验证曲线。本节练习解释训练期的保留值缩放、区分模块模式与梯度记录，并在相同预算下比较两组验证指标。</p>
+<table><tr><th>阅读 10 分钟</th><th>代码 20 分钟</th><th>作业核对 10 分钟</th></tr><tr><td>机制4、模式3、指标3</td><td>掩码6、模式4、配对训练10</td><td>概念3、代码5、核对2</td></tr></table>
+<h2>训练期的掩码与缩放</h2>
+<p>对固定激活 h 和丢弃概率 p，独立采样 m∼Bernoulli(1−p)，训练输出为 h′=m·h/(1−p)，其中0≤p&lt;1。令 q=1−p，则 E[h′|h]=qh/q=h，Var(h′|h)=p·h²/q。期望等式针对固定激活，跨越后续非线性和损失时需要重新分析。</p>
+<div class="flow">隐藏激活 H (N,32) → 逐元素掩码 M (N,32) → 训练输出 M⊙H/(1−p) (N,32)<br>评估时 H 直接传到下一层</div>
+<p>例如 h=[2,−4]、p=.5、m=[1,0]，本次输出[4,0]。若输出和的上游梯度为1，则输入梯度为[2,0]。梯度跟随这次前向的掩码，后续训练步会重新采样。掩码作用于激活元素，参数仍由优化器管理。</p>
+<p>p=0时恒等。p=1训练时输出全零且梯度全零，须提前处理避免除零。评估时包括p=1在内均恒等。p越接近1，保留值缩放越大，噪声也越强。</p>
+<h2>模块模式与梯度记录</h2>
+<pre>model.train()
+loss = F.cross_entropy(model(train_x), train_y)
+loss.backward()
+
+model.eval()
+with torch.no_grad():
+    logits = model(val_x)</pre>
+<p>train()/eval()切换子模块行为。no_grad()控制自动求导记录。实验在训练模式下用no_grad()连续前向，仍观察到不同掩码。eval()下Dropout恒等，若输入需要梯度，输出仍可参与求导。训练与验证指标均使用eval()，每次更新前切回train()。</p>
+<p>若使用 F.dropout，需显式传 training=self.training。使用 nn.Dropout 可随父模块自动切换。训练时每批清梯度，随机种子只在实验入口设置，避免在每步重置并反复采到同一掩码。</p>
+<h2>固定预算的配对实验</h2>
+<p>沿用029的同机制数据。二维均匀输入按异号规则生成类别，再以.2概率翻转。训练24条、验证160条，种子35与36。两组模型均为2→32→32→2 tanh，1218个参数。两组显式复制初始参数，学习率.03，Adam全批更新400步。两个隐藏层的Dropout概率在组内相同，组间比较p=0和.25。</p>
+<p>只有训练数据进入反向传播。主要比较同为400步的平均验证CE，同时报告准确率，另记录各组观察到的最低验证CE及其步数。训练与评估均把原始logits传给交叉熵。</p>
+<table><tr><th>更新步数</th><th>方案</th><th>训练CE</th><th>验证CE</th><th>验证准确率</th></tr><tr><td>0</td><td>p=0</td><td>0.696989</td><td>0.688712</td><td>65.00%</td></tr><tr><td>0</td><td>p=0.25</td><td>0.696989</td><td>0.688712</td><td>65.00%</td></tr><tr><td>50</td><td>p=0</td><td>0.099547</td><td>2.136593</td><td>65.62%</td></tr><tr><td>50</td><td>p=0.25</td><td>0.313953</td><td>0.797591</td><td>73.12%</td></tr><tr><td>100</td><td>p=0</td><td>0.010176</td><td>2.734264</td><td>66.25%</td></tr><tr><td>100</td><td>p=0.25</td><td>0.243352</td><td>1.032137</td><td>65.62%</td></tr><tr><td>400</td><td>p=0</td><td>0.000426</td><td>3.723176</td><td>68.12%</td></tr><tr><td>400</td><td>p=0.25</td><td>0.114767</td><td>1.421522</td><td>65.62%</td></tr></table>
+<p>第400步，p=.25组验证CE较低，验证准确率为65.625%，p=0组为68.125%。CE反映赋给真实类的概率，准确率统计预测类别是否正确。两项指标一起看，可以区分概率损失和分类错误。</p>
+<p>观察到的最低验证CE分别为 p=0 的0.620749（第12步）和 p=.25 的0.623577（第20步）。固定终点与分别挑选检查点回答不同问题。两组后期验证CE均高于各自低点。这一对固定种子的结果适用于本次数据和设置。验证集参与检查点比较，独立测试留给冻结后的方案。</p>
+<h2>在本机运行</h2>
+<pre>python lesson.py
+# 或在本机 Jupyter 打开 lesson.ipynb，重启内核并运行全部</pre>
+<p>核心只需本机PyTorch，使用CPU float64和合成数据。安装时间另计。选做可把训练模型与训练、验证张量移到同一台设备的CUDA或MPS，保留随机数据生成及掩码探针在CPU。MPS上的训练浮点张量与模型可改float32，类别保留int64。设备和精度改变后应重新核对数值。</p>
+<p>常见错误包括把p当保留概率、推理再次缩放、只调用no_grad就计算验证指标、从验证反向更新以及看完曲线才挑有利指标。下一节031进行房价数据清洗、基线、交叉验证与对数误差。</p>
+<h2>教材与课程链接</h2><ul><li><a href="https://d2l.ai/chapter_multilayer-perceptrons/dropout.html">D2L Dropout 在线章节</a>。固定版5.6对应在线4.6，参见训练缩放和简洁实现。</li><li><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_multilayer-perceptrons/dropout.md">D2L 固定版5.6源码</a>。本课以自编的本机带噪XOR替换Fashion-MNIST，并沿用029的tanh网络。原文示例在两个隐藏激活后使用Dropout。</li><li><a href="https://docs.pytorch.org/docs/2.15/generated/torch.nn.Dropout.html">PyTorch nn.Dropout 文档</a>。核对概率含义、训练缩放和评估恒等映射。</li><li><a href="https://courses.d2l.ai/berkeley-stat-157/syllabus.html">Berkeley STAT 157 春季2019课表</a>。相关单元为Model Selection, Weight Decay, Dropout。</li></ul><p>实验、文字与答案自编。许可与教材版本见<a href="../../docs/source-notices.md">来源说明</a>。</p><p>执行环境、精度与检查范围见<a href="validation.json">验证记录</a>。</p></main></body></html>
