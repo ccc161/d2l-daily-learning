@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-18",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float64",
+  "rows": 67,
+  "data_seed": 31,
+  "fold_seed": 32,
+  "script": "Passed in an isolated directory",
+  "notebook": "Schema validated. All cells executed in two fresh IPython processes without lesson.py. Stdout matched the script.",
+  "answer": "mean 100.0 std 16.32993161855452 validation [0.0, 6.123724356957945]\none hot [[0, 0, 1], [0, 0, 1]] pooled 0.24083189157584592\nPASS",
+  "checks": [
+    "Uneven fold partition covers each row exactly once",
+    "Independent scalar fit statistics for every fold",
+    "Rare validation category falls in the unknown column",
+    "Constant baseline recomputed from fold-training labels only",
+    "Pooled and fold-weighted log RMSE recomputed independently",
+    "Local HTML links and six-page print rendering"
+  ],
+  "folds": [
+    {
+      "fold": 1,
+      "n": 14,
+      "constant": 0.2941333379699879,
+      "ridge": 0.15069235635723668
+    },
+    {
+      "fold": 2,
+      "n": 14,
+      "constant": 0.42764579560550114,
+      "ridge": 0.1805781039939926
+    },
+    {
+      "fold": 3,
+      "n": 13,
+      "constant": 0.34477820538752435,
+      "ridge": 0.11301961782661671
+    },
+    {
+      "fold": 4,
+      "n": 13,
+      "constant": 0.3797295376707792,
+      "ridge": 0.15972684633094134
+    },
+    {
+      "fold": 5,
+      "n": 13,
+      "constant": 0.31792758706709195,
+      "ridge": 0.0853654941660492
+    }
+  ],
+  "pooled_log_rmse": {
+    "constant": 0.35629547399885747,
+    "ridge": 0.1428330986297182
+  },
+  "html_print_pages": {
+    "notes": 4,
+    "answers": 2,
+    "slides": 6
+  },
+  "limits": [
+    "CPU only. Notebook execution checked via IPython, not a Jupyter browser or socket kernel.",
+    "Synthetic data, shared validation folds, no independent test set."
+  ],
+  "visual_review": "Rendered pages 2 and 4 inspected for layout and legibility."
+}

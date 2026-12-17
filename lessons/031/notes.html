@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>031 · 房价清洗与五折验证</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第031/136节 房价清洗、基线与五折验证</h1>
+<p>先修029的验证与选型以及030的正则化对照。完成后能在训练折拟合清洗规则、建立常数和线性基线，并计算合并折外 log RMSE。</p>
+<table><tr><th>阅读 10 分钟</th><th>代码 20 分钟</th><th>作业核对 10 分钟</th></tr><tr><td>数据3、清洗4、指标3</td><td>生成4、清洗7、五折9</td><td>概念3、代码5、核对2</td></tr></table>
+<h2>先看数据和目标</h2>
+<p>程序生成67条合成记录。面积和房龄为数值，地区为类别。目标为正房价，单位是实验中的任意货币单位。生成机制在对数空间混合面积、房龄、地区偏移与噪声，再取指数。输入中设置面积缺失8条、房龄缺失10条、地区缺失6条及只出现一次的地区。行索引用于分折和回填预测。</p>
+<div class="flow">原始行 → 训练折拟合填补值、标准差、词表 → 用同一规则转换训练与验证 → 用训练标签拟合 → 记录折外预测</div>
+<h2>每折重新拟合预处理</h2>
+<p>数值矩阵为(N,2)。先在训练折用有限值求各列均值，将缺失替换为该均值，再用填补后的训练列求总体标准差。标准化后缺失位置为0，常数列的缩放取1。整列都缺失时程序会提示需要有效训练值。验证数据只复用均值、标准差和词表。</p>
+<p>类别词表按训练折排序。每条地区编码成K+1列独热向量，最后一列接收缺失或未见类别。稀有地区所在的验证折会走此列。训练和验证的列顺序一致，各折之间可有不同的列数。行号和目标留在特征矩阵之外。</p>
+<pre>preprocessor = fit_preprocessor(train_numbers, train_categories)
+x_train = transform(train_numbers, train_categories, preprocessor)
+x_val = transform(val_numbers, val_categories, preprocessor)</pre>
+<h2>两个可以手算核对的起点</h2>
+<p>令z=ln(y)。常数模型用训练z的均值，平方损失下最优常数是均值。若转换回房价，exp(mean(log(y)))是几何均值。线性基线将标准化数值和独热列与截距拼接成(N,D)设计矩阵X，拟合z≈Xw。</p>
+<p>程序求解(XᵀX+λD)w=Xᵀz，λ=.001，D为截距项0、其余项1的对角矩阵。它对应平方误差之和加λ乘非截距权重平方和。完整独热列与截距可能线性相关，小岭惩罚保证本例求解稳定。z和预测均为(N,)，避免(N,1)减(N,)广播成(N,N)。</p>
+<h2>五折与对数误差</h2>
+<p>固定种子打乱后切成14、14、13、13、13条。每轮用其中一折验证，其余训练。每条记录获得一次折外预测。对数残差为ln(ŷ/y)=ln(ŷ)−ln(y)，取平方、按样本求均值再开方。预测已经在对数空间时可直接与ln(y)比较，输出价格时用exp恢复正值。这里采用自然对数的log RMSE。</p>
+<p>价格从100到200或从200到100，对数残差大小均为ln(2)，符号相反。同一价格差对应的比例可以不同。log RMSE汇总对数比例误差，不能直接读成精确的平均百分比误差。</p>
+<p>合并折外 log RMSE = √(Σ nₖ RMSEₖ² / Σ nₖ)。先把每折误差还原成平方和，再按67条整体求均方根。简单平均每折RMSE会产生不同的统计量。</p>
+<table><tr><th>折次</th><th>验证条数</th><th>常数 log RMSE</th><th>岭回归 log RMSE</th></tr><tr><td>1</td><td>14</td><td>0.294133</td><td>0.150692</td></tr><tr><td>2</td><td>14</td><td>0.427646</td><td>0.180578</td></tr><tr><td>3</td><td>13</td><td>0.344778</td><td>0.113020</td></tr><tr><td>4</td><td>13</td><td>0.379730</td><td>0.159727</td></tr><tr><td>5</td><td>13</td><td>0.317928</td><td>0.085365</td></tr><tr><th>合并折外</th><th>67</th><th>0.356295</th><th>0.142833</th></tr></table>
+<p>在这组由近似对数线性机制生成的数据上，岭回归的折外误差较低。交叉验证用于比较同一数据分布中的方案，分数只反映本次合成任务。现实中有时间或地理相关性时，应检查是否需要按时间或区域分组切分。</p>
+<h2>本机操作</h2>
+<pre>python lesson.py
+# 或在本机 Jupyter 中重启内核并运行 lesson.ipynb 全部单元</pre>
+<p>核心为CPU float64。数据由本机随机生成，无需额外文件或安装表格库。安装PyTorch耗时另计。有本机CUDA或MPS时可选做矩阵乘法的设备对照，将设计矩阵与已求出的系数移动到同一设备。MPS可用float32，保留小矩阵求解在CPU，并使用适合精度的容差。</p>
+<p>检查常见问题，包括整表拟合清洗、用验证均价做常数、遗漏余数、先开方再平均、重复对log预测取log。下一节032整理可复现预测流程，并复习多层感知机与正则化。</p>
+<h2>教材与课程链接</h2><ul>
+<li><a href="https://d2l.ai/chapter_multilayer-perceptrons/kaggle-house-price.html">D2L 房价章节在线版4.7</a>。参见Log-RMSE、Leakage-Free Preprocessing与共享五折。</li>
+<li><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_multilayer-perceptrons/kaggle-house-price.md">D2L 固定版5.7源码</a>。固定版将数值列标准化并填缺，使用独热编码和线性基线。本课采用在线版的分折拟合原则，使用本地合成数据并通过tensor_split覆盖余数。</li>
+<li><a href="https://courses.d2l.ai/berkeley-stat-157/syllabus.html">Berkeley STAT 157 春季2019课表</a>。房价案例列于Numerical Stability, Hardware主题，Model Selection单元补充选型背景。</li>
+</ul><p>实验、文字与答案自编。教材许可见<a href="../../docs/source-notices.md">来源说明</a>。</p><p>执行细节见<a href="validation.json">验证记录</a>。</p></main></body></html>
