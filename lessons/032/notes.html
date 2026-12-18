@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>032 · 可复现预测</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第032/136节 可复现预测与多层感知机复习</h1>
+<p>先修031的清洗与五折交叉验证。今天将固定方案拟合成可保存的模型，从重载状态生成 CSV，并修复回归广播错误。</p>
+<table><tr><th>阅读 10 分钟</th><th>代码 20 分钟</th><th>作业核对 10 分钟</th></tr><tr><td>流程4、形状2、闭卷检索4</td><td>拟合5、保存重载8、调试7</td><td>概念3、代码5、核对2</td></tr></table>
+<h2>从选型到交付</h2>
+<div class="flow">031 共享五折比较 → 固定岭回归与λ=.001 → 全部有标签样本重新拟合 → 保存清洗规则和系数 → 预测新行 → 按原顺序落盘</div>
+<p>第031节合并折外 log RMSE 为常数0.356295、岭回归0.142833。本节冻结岭回归，再用67条有标签记录同时拟合清洗和系数。新行只经过变换与预测。重训结果服务于预测，性能依据仍是上一节合成数据的交叉验证。</p>
+<p>新行包含缺失面积、缺失房龄、缺失地区和未见地区。训练均值填补数值缺失并标准化，类别未知列接收缺失与未见名称。始终按面积、房龄、地区处理，地区词表顺序和截距位置也随模型固定。</p>
+<h2>模型状态与文件契约</h2>
+<p>model.json 保存格式版本、特征顺序、种子、岭惩罚、PyTorch 版本、训练均值与标准差、地区词表和系数。读取后重建规则，用同一规则处理所有新行。训练矩阵为(67,8)，新行设计矩阵(3,8)与系数(8,)相乘得到(3,)的 log 预测。最后取指数恢复价格。</p>
+<pre>rules = (means, std, vocabulary)
+design = with_intercept(transform(new_numbers, new_districts, rules))
+log_prediction = design @ weights
+prediction = log_prediction.exp()</pre>
+<p>CSV 固定为 Id、SalePrice 两列。Id 是关联键，保持输入的2003、2001、2002顺序，价格按两位小数写出。程序检查重载前后张量完全相等。以下为本次 CPU 结果，价格为合成任务的任意货币单位。</p><table><tr><th>Id</th><th>样本特点</th><th>预测价格 SalePrice</th></tr>
+<tr><td>2003</td><td>已知地区，数值完整</td><td>169107.25</td></tr>
+<tr><td>2001</td><td>面积缺失，未见地区</td><td>116715.32</td></tr>
+<tr><td>2002</td><td>房龄缺失，地区缺失</td><td>168829.39</td></tr></table>
+<h2>闭卷回忆后再核对</h2>
+<p>先遮住右栏。逐题用一句话说明因果链，再读答案。</p><table><tr><th>回忆题</th><th>核对要点</th></tr>
+<tr><td>叠加两层仿射能拟合弯曲关系吗</td><td>两层可合并为一层仿射。加入非线性激活才能扩展表达能力。</td></tr>
+<tr><td>初始化尺度怎样影响深层训练</td><td>梯度沿路径乘局部导数。过小或过大的尺度可能放大消失或爆炸问题，饱和激活也会缩小局部导数。</td></tr>
+<tr><td>L2 与 Dropout 分别改变什么</td><td>L2 在目标中加入权重平方惩罚。Dropout 在训练前向随机屏蔽激活，保留值乘 1/(1−p)。</td></tr>
+<tr><td>验证损失上升而训练损失下降怎么判断</td><td>考虑过拟合，检查划分、清洗和评估模式，再依照预定验证指标比较方案。</td></tr></table>
+<h2>用形状和模式定位错误</h2>
+<p>小 MLP 的输出是(N,1)，标签是(N,)。直接相减会广播出(N,N)个误差，损失可能正常返回而含义错误。用 squeeze(-1)只移除最后一个单元维，保留批次维。计算损失前核对预测和标签形状。</p>
+<pre>mlp.eval()
+with torch.no_grad():
+    prediction = mlp(inputs).squeeze(-1)
+    assert prediction.shape == target.shape
+    loss = (prediction - target).square().mean()</pre>
+<p>eval()切换 Dropout 等层的行为，no_grad()减少求导记录。仅使用 no_grad() 仍会保留当前模块模式。模型在评估模式下重复推理，程序核对输出相等。</p>
+<h2>本机运行与验收</h2>
+<pre>python lesson.py
+# Notebook 中重启内核并运行全部代码单元</pre>
+<p>核心为 CPU float64、合成输入和小矩阵求解。安装时间另计。运行后查看当前目录的 lesson032_output，重跑会更新其中同名生成文件。CUDA 或 MPS 可选练习，在本机把 predict 的 device 参数设为 cuda 或 mps，仅移动设计矩阵和系数。MPS 使用 float32，跨精度复核应采用容差。模型拟合留在 CPU。</p>
+<p>验收顺序为对齐特征、重载检查、确认行号、确认价格有限且为正。常见故障包括用新行重估统计量、类别词表顺序漂移、重复取指数及预测行排序后忘了同步 Id。</p>
+<p>下一节033学习自定义 forward、参数查看、共享与冻结。</p>
+<h2>教材与课程链接</h2><ul><li><a href="https://d2l.ai/chapter_multilayer-perceptrons/kaggle-house-price.html">D2L 房价预测章节</a>。借鉴对数输出取指数和按行标识输出 CSV。</li>
+<li><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_multilayer-perceptrons/kaggle-house-price.md">固定版5.7官方源码</a>。原例汇总折模型，本课采用031验证后全量重训单一岭模型，并把 CSV 交付改成本地文件。</li>
+<li><a href="https://d2l.ai/chapter_multilayer-perceptrons/index.html">D2L 多层感知机目录</a>与<a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_multilayer-perceptrons/index.md">固定版第5章源码目录</a>。复习隐藏层、反向传播、初始化、泛化和 Dropout。</li>
+<li><a href="https://courses.d2l.ai/berkeley-stat-157/syllabus.html">Berkeley STAT 157 春季2019课表</a>。对应 MLP、模型选择与 Dropout、数值稳定与房价案例。</li></ul>
+<p>实验、文字与答案自编。上游引用和许可见<a href="../../docs/source-notices.md">来源说明</a>。</p><p>执行范围见<a href="validation.json">验证记录</a>。</p></main></body></html>

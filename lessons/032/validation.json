@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-19",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float64",
+  "script": "Two clean-directory runs produced identical stdout, model JSON and prediction CSV.",
+  "notebook": "Schema validated. Ran all cells in a fresh IPython process with lesson.ipynb as the only input file. Both output files matched the standalone script byte for byte.",
+  "answer": "Independent code extracted from answers.html ran successfully.",
+  "checks": [
+    "Reloaded model predictions exactly equal before CSV formatting",
+    "Independent scalar prediction reproduced all exported prices and Id order",
+    "Broadcasting fix and Dropout eval-mode repeat check passed",
+    "Local links verified"
+  ],
+  "predictions": [
+    {
+      "Id": "2003",
+      "SalePrice": "169107.25"
+    },
+    {
+      "Id": "2001",
+      "SalePrice": "116715.32"
+    },
+    {
+      "Id": "2002",
+      "SalePrice": "168829.39"
+    }
+  ],
+  "html_print_pages": {
+    "notes": 4,
+    "answers": 2,
+    "slides": 6
+  },
+  "scope": "Synthetic data. CPU verified. Notebook cells verified without a Jupyter browser or socket kernel. CUDA and MPS not run."
+}
