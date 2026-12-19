@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-20",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float32",
+  "script": "Executed in an isolated directory with only lesson.py.",
+  "notebook": "Schema validated. Executed all cells in a fresh in-process IPython kernel in an isolated directory. Output exactly matched the script.",
+  "answer": "Executed the independent answer extracted from HTML. Weight 1.0, bias -0.1.",
+  "checks": [
+    "Two inputs shaped (6,3) produce output (6,1). Swapping inputs keeps output.",
+    "41 parameter elements in total, 21 trainable after freezing shared.",
+    "Shared scalar weight gradient equals 5, summing both paths.",
+    "Frozen parameters keep exact snapshot values and grad None. Stem gradient nonzero. Head bias changes.",
+    "Six numbered print slides. Text bounds and package-local links checked."
+  ],
+  "html_print_pages": {
+    "notes": 4,
+    "answers": 2,
+    "slides": 6
+  },
+  "scope": "Synthetic data. CPU verified. CUDA, MPS and browser-based Jupyter not run."
+}

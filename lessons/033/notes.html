@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>033 · 模块与参数</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav aria-label="本节资料"><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第 033/136 节 · 组合模块并管理参数</h1>
+<p>先修第 032 节的 MLP 回顾，以及基本的张量形状、反向传播和 SGD。学完能实现接受两路输入的 forward，数出共享模型的参数，并验证冻结后的更新边界。</p>
+<table><tr><th>阅读 10 分钟</th><th>练习 20 分钟</th><th>作业及核对 10 分钟</th></tr>
+<tr><td>形状 4、共享 3、冻结 3</td><td>运行 5、算梯度 6、改冻结目标 9</td><td>概念 3、代码 5、核对 2</td></tr></table>
+<h2>用 forward 表达数据怎么走</h2>
+<p>在 <code>__init__</code> 里把 <code>nn.Module</code> 赋给 <code>self</code> 的属性，PyTorch 就能登记子模块。调用 <code>model(left, right)</code> 让 PyTorch 进入自定义 <code>forward</code>。本节两路各过一次 <code>stem → LeakyReLU → shared → LeakyReLU</code>，以便对照每一层的输入和输出。</p>
+<div class="flow" aria-label="两路输入共享编码器后取平均">
+左输入 (N,3) → 同一编码器 → 左特征 (N,4)<br>
+右输入 (N,3) → 同一编码器 → 右特征 (N,4)<br>
+逐元素平均 (N,4) → 预测头 → 输出 (N,1)
+</div><pre>def forward(self, left, right):
+    left_features = self.encode(left)
+    right_features = self.encode(right)
+    return self.head((left_features + right_features) / 2)</pre>
+<p>设编码器为 e，预测头为 h，则 y = h((e(left) + e(right))/2)。平均使输出对左右交换不变，代码核对了这一点。这里两路输入的批次大小和特征数相同，总共有六对样本。</p>
+<h2>查看参数与识别共享</h2>
+<p><code>named_parameters()</code> 返回已登记的参数名称和对象。权重布局遵循 <code>nn.Linear</code> 的 (out_features, in_features)。用 <code>numel()</code> 按元素计数，用 <code>requires_grad</code> 筛出可训练部分。</p>
+<table><thead><tr><th>模块</th><th>权重形状</th><th>偏置形状</th><th>参数元素数</th></tr></thead><tbody>
+<tr><td>stem</td><td>(4,3)</td><td>(4,)</td><td>16</td></tr>
+<tr><td>shared</td><td>(4,4)</td><td>(4,)</td><td>20</td></tr>
+<tr><td>head</td><td>(1,4)</td><td>(1,)</td><td>5</td></tr>
+</tbody></table>
+<p>两路 <code>encode</code> 调用复用同一组 Python 模块对象，独立参数元素数为 16 + 20 + 5 = 41。即使把两层初始化成一样的数值，只要它们是两个独立对象，训练仍会分别更新。冻结 <code>shared</code> 后总数是 41，可训练数为 21。</p>
+<div class="callout"><strong>手算共享梯度。</strong> 若两路输出相加且没有偏置，S = w·2 + w·3，则 ∂S/∂w = 5。两个路径的梯度贡献累加在同一对象上。实际模型取平均并用 MSE，两个分支仍会各自按链式法则贡献梯度。</div>
+<h2>冻结的是谁，梯度还往哪里走</h2>
+<p><code>model.shared.requires_grad_(False)</code> 会作用于这一个子模块的权重和偏置，两次调用都随之冻结。已经计算好的旧梯度需要清空。这里使用带动量的 SGD，梯度为 <code>None</code> 的参数会跳过更新，零梯度张量仍可能触发动量更新。</p>
+<pre>optimizer.zero_grad(set_to_none=True)
+model.shared.requires_grad_(False)
+loss = loss_fn(model(left, right), target)
+loss.backward()
+assert model.shared.weight.grad is None
+assert model.stem.weight.grad is not None
+optimizer.step()</pre>
+<p>冻结线性层仍用其权重计算输出，也仍可把梯度传给输入，从而让前面的 <code>stem</code> 训练。把这一段前向包在 <code>no_grad()</code> 中会切断这条反向路径。<code>eval()</code> 只切换特定模块的训练和评估行为。要比较前后数值，保存 <code>p.detach().clone()</code> 作为独立快照。</p>
+<h2>在本机动手</h2>
+<ol>
+<li>用已有 PyTorch 2.x 环境运行 <code>python lesson.py</code>，或在本机 Jupyter 重启内核后执行全部单元。准备环境时间另计，无需下载数据。查看 6 个参数张量及形状。把两路次序交换，跟踪输出。</li>
+<li>手算共享标量梯度，把 <code>check_shared_gradient</code> 内输入的 3 改成 4，将断言中的期望改成 6 后重跑。</li>
+<li>把第二个训练步的冻结目标从 <code>shared</code> 改成 <code>head</code>，同时修改梯度、快照和更新断言。预测可训练元素数，并验证 <code>shared</code> 还会收到梯度。</li>
+</ol>
+<p>设备默认为 CPU 和 float32。可选运行 <code>python lesson.py --device cuda</code> 或 <code>python lesson.py --device mps</code>，模型和输入一起移动。没加速硬件就用同一小规模 CPU 方案。实际检查范围见<a href="validation.json">验证记录</a>。</p>
+<p>排错时先查层是否在构造函数中登记、两路是否用同一模块、冻结前有没有旧梯度、训练步比较的是否为快照。下一节 034 将编写并验证初始化，再观察延后初始化如何确定形状。</p>
+<h2>教材、源码与课程</h2><ul>
+<li>D2L 固定版 §6.1 <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_builders-guide/model-construction.md">Layers and Modules 官方源码</a>。对应<a href="https://d2l.ai/chapter_builders-guide/model-construction.html">当前在线版 §5.1</a>。重点看子模块注册与自定义前向。</li>
+<li>D2L 固定版 §6.2 <a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_builders-guide/parameters.md">Parameter Management 官方源码</a>。对应<a href="https://d2l.ai/chapter_builders-guide/parameters-state-memory.html">当前在线版 §5.2</a>。重点看参数访问和共享。</li>
+<li><a href="https://courses.d2l.ai/berkeley-stat-157/syllabus.html#layers-parameters-gpus">Berkeley STAT 157（2019 春）课表</a>中的 Blocks and Layers 与 Parameter Management 用于主题对照。本课实验用 PyTorch。</li>
+<li><a href="https://docs.pytorch.org/docs/stable/notes/autograd.html">PyTorch Autograd 说明</a>与<a href="https://docs.pytorch.org/docs/stable/generated/torch.optim.Optimizer.zero_grad.html">优化器清梯度说明</a>用于核对冻结行为。</li>
+</ul>
+<p>文字、双分支实验和习题自编。上游资料与许可见<a href="../../docs/source-notices.md">来源说明</a>。</p></main></body></html>
