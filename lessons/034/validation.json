@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-21",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float32",
+  "script": "Executed in an isolated directory with only lesson.py.",
+  "notebook": "Schema validated. Executed all cells in a fresh in-process IPython kernel in an isolated directory. Output exactly matched the script.",
+  "answer": "Executed the independent answer extracted from HTML. 22 parameter elements and outputs [0.6, 0.6].",
+  "checks": [
+    "Constant weights and zero biases give a (2,2) matrix filled with 0.75.",
+    "Both lazy weights start uninitialized. First forward infers shapes (4,3) and (2,4).",
+    "Xavier bounds, zero biases and 26 parameter elements verified.",
+    "A different batch size works. A different feature width fails after materialization.",
+    "Output bias changes in the verified SGD step.",
+    "Six numbered print slides. Text bounds and package-local links checked."
+  ],
+  "html_print_pages": {
+    "notes": 3,
+    "answers": 2,
+    "slides": 6
+  },
+  "scope": "Synthetic data. CPU verified. CUDA, MPS and browser-based Jupyter not run."
+}

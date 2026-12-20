@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>034 · 参数初始化</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav aria-label="本节资料"><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第 034/136 节 · 参数初始化与延后初始化</h1>
+<p>先修第 033 节的模块注册、参数形状与训练步。今天要区分框架何时知道参数形状，以及你何时决定参数的初值。</p>
+<table><tr><th>阅读 10 分钟</th><th>代码 20 分钟</th><th>作业及核对 10 分钟</th></tr>
+<tr><td>初值 4、形状 4、排错 2</td><td>常数核对 5、观察物化 8、验证 Xavier 7</td><td>概念 3、代码 5、核对 2</td></tr></table>
+<h2>先用常数做能手算的对照</h2>
+<p><code>Linear(3,4)</code> 的权重形状是 (4,3)，每一行决定一个输出分量。把两层的权重都设为 0.25，偏置为 0。输入全 1，每个隐藏分量为 3×0.25=0.75，ReLU 保留它。输出每个分量是 4×0.25×0.75=0.75，两行合成样本得到 (2,2) 的全 0.75 矩阵。</p>
+<p>常数便于核对某个数字从哪里来。相同的隐藏单元初值也可能令它们保持对称，因此此处只用常数校验前向。</p>
+<h2>用 Xavier 均匀分布生成有界权重</h2>
+<p>取增益为 1，记输入宽度为 fan_in、输出宽度为 fan_out。采样区间为 [−a,a]，其中 a=√(6/(fan_in+fan_out))。由均匀分布，理论方差 a²/3=2/(fan_in+fan_out)。小矩阵的样本方差不必与理论值相等。</p>
+<table><thead><tr><th>层</th><th>权重形状</th><th>参数元素数（含偏置）</th><th>Xavier 边界</th></tr></thead><tbody>
+<tr><td>第一层</td><td>(4,3)</td><td>16</td><td>±0.925820</td></tr>
+<tr><td>输出层</td><td>(2,4)</td><td>10</td><td>±1.000000</td></tr>
+</tbody></table>
+<p>初始化函数用 <code>module.apply(...)</code> 遍历模块，只处理线性层。练习在采样后查形状、实际权重是否落在计算出的区间内、偏置是否全零。增益为 1 是本节用于核对公式的设定。</p>
+<h2>延后推断的是输入宽度</h2>
+<p><code>nn.Linear(3,4)</code> 构造时就知道两轴。<code>nn.LazyLinear(4)</code> 先承诺 4 个输出，等到第一次前向才从 <code>input.shape[-1]</code> 得到输入宽度。未物化时可检查是否为 <code>UninitializedParameter</code>。此时不要试图读权重的具体形状或做数值初始化。</p>
+<div class="flow" aria-label="延后初始化的形状轨迹">
+第一次前向前 · 两块权重均未物化<br>
+(2,3) → LazyLinear(4) → (2,4) → ReLU → LazyLinear(2) → (2,2)<br>
+第一次前向后 · 第一层权重 (4,3)，第二层权重 (2,4)
+</div>
+<p>示例第一次前向使用正确的设备、dtype 和特征宽度，随后自定义 Xavier 初始化覆盖默认初值，再创建优化器。核对一次反传与更新可确认参数仍可训练。最初那次前向的输出只用于核对形状。</p>
+<pre>from torch.nn.parameter import UninitializedParameter
+
+assert isinstance(model[0].weight, UninitializedParameter)
+with torch.no_grad():
+    model(example)
+model.apply(xavier_linear)
+optimizer = torch.optim.SGD(model.parameters(), lr=0.05)</pre>
+<p>第一次输入决定特征宽度，后续可改变批次行数。已物化的第一层接收三列特征，再给五列会出现矩阵形状不匹配。</p>
+<h2>在本机动手</h2>
+<ol><li>在安装了 PyTorch 2.x 的本机目录运行 <code>python lesson.py</code>，或重启 Jupyter 内核并运行所有单元。数据由程序生成，使用种子 34。</li>
+<li>在 <code>constant_linear</code> 把 0.25 改成 0.5，先手算前向，再同步修改输出断言。改回后记录两层的 fan_in 与 fan_out。</li>
+<li>追踪两个 LazyLinear 前后的参数类型和形状。试把用于观察批次大小的输入切片改成两个样本，调整相应断言，保持特征宽度为 3。</li></ol>
+<p>CPU float32 是小规模基线。若本机装好对应后端，可尝试 <code>python lesson.py --device cuda</code> 或 <code>python lesson.py --device mps</code>。Notebook 可在最后一个单元改设备。安装耗时另计，实际验证范围见<a href="validation.json">验证记录</a>。</p>
+<p>下一节 035 编写含参数和无参数的自定义层，保存、载入并核对预测。</p>
+<h2>教材与源码</h2><ul>
+<li><a href="https://d2l.ai/chapter_builders-guide/init-param.html">D2L 参数初始化</a>与<a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_builders-guide/init-param.md">固定版 §6.3 官方源码</a>，对应常数、Xavier 与对子模块应用初始化。</li>
+<li><a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_builders-guide/lazy-init.md">固定版 §6.4 官方源码</a>与<a href="https://d2l.ai/chapter_builders-guide/lazy-init.html">教材在线入口</a>，对应第一批输入确定参数形状。在线入口可跳转新版模型构建章节。</li>
+<li><a href="https://courses.d2l.ai/berkeley-stat-157/syllabus.html#layers-parameters-gpus">Berkeley STAT 157（2019 春）课表</a>，对照 2 月 21 日的 Layers, Parameters, GPUs 中的 Deferred Initialization。本节实验用 PyTorch。</li>
+<li><a href="https://docs.pytorch.org/docs/stable/generated/torch.nn.LazyLinear.html">PyTorch LazyLinear</a>和<a href="https://docs.pytorch.org/docs/stable/nn.init.html">PyTorch 初始化 API</a>。</li>
+</ul><p>示例、文字和习题自编。上游资料与许可见<a href="../../docs/source-notices.md">来源说明</a>。</p></main></body></html>
