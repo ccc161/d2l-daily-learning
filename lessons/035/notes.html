@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>035 · 自定义层与模型保存</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav aria-label="本节资料"><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><h1>第 035/136 节 · 自定义层与模型保存</h1>
+<p>先修第 033 节的模块与参数、第 034 节的初始化。学完能实现两种自定义层，检查参数登记，并把训练后的权重装入新模型验证预测。</p>
+<table><tr><th>阅读 10 分钟</th><th>代码 20 分钟</th><th>作业及核对 10 分钟</th></tr>
+<tr><td>层与形状 5、权重文件 5</td><td>运行 5、检查参数 7、重载验证 8</td><td>概念 3、代码 5、核对 2</td></tr></table>
+<h2>无参数层也可以改变数据</h2>
+<p>对每行 x，计算 x′ⱼ=xⱼ−mean(x)。例如 [1,2,3] 变成 [−1,0,1]。沿最后一轴求均值，<code>keepdim=True</code> 保留列轴，使 (4,1) 可以从 (4,3) 广播相减。每个样本独立处理，同一行的结果不会随批次里其他行改变。</p>
+<pre>class RowCenter(nn.Module):
+    def forward(self, x):
+        return x - x.mean(dim=-1, keepdim=True)</pre>
+<div class="flow" aria-label="自定义层的张量形状">
+X (4,3) → 每行均值 (4,1) → 广播相减得到 X′ (4,3)<br>
+X′ (4,3) @ Wᵀ (3,2) + b (2,) → Y (4,2)
+</div>
+<h2>用 nn.Parameter 登记能训练的张量</h2>
+<p>在 <code>__init__</code> 里把 <code>nn.Parameter</code> 赋给模块属性。优化器通过 <code>model.parameters()</code> 找到它们。仿射层计算 Y=X′Wᵀ+b。权重采用 (输出维, 输入维) 的布局，偏置沿批次广播。</p>
+<table><thead><tr><th>模块</th><th>保存键</th><th>形状</th></tr></thead><tbody>
+<tr><td>RowCenter</td><td>无</td><td>输入和输出均为 (4,3)</td></tr>
+<tr><td>Affine 权重</td><td><code>1.weight</code></td><td>(2,3)</td></tr>
+<tr><td>Affine 偏置</td><td><code>1.bias</code></td><td>(2,)</td></tr>
+</tbody></table>
+<p><code>Affine</code> 使用第 034 节的 Xavier 初始化和零偏置。程序在合成数据上执行 40 个小规模 SGD 步骤，CPU 上 MSE 从约 4.049467 降到 0.000172。这是对同一批训练样本的检查。</p>
+<h2>把权重存下来，再用新实例复核</h2>
+<p><code>state_dict()</code> 包含模型参数和已登记的持久缓冲区，本例只有权重与偏置。重载时先由代码创建相同结构，再装入状态。严格载入可检查缺失、意外的键，形状不匹配也会报错。此文件用于复现预测，恢复训练还需另存优化器等状态。</p>
+<pre>torch.save(model.state_dict(), path)
+
+restored = make_model()
+state = torch.load(path, map_location=&quot;cpu&quot;, weights_only=True)
+restored.load_state_dict(state, strict=True)
+restored.to(x.device).eval()
+with torch.no_grad():
+    torch.testing.assert_close(restored(x), prediction,
+                               rtol=1e-5, atol=1e-6)</pre>
+<p>实验只载入刚在本机生成的文件，使用 <code>weights_only=True</code> 读取张量字典。<code>map_location="cpu"</code> 让状态先落到 CPU，再把恢复后的模型移到与输入相同的设备。预测前使用 <code>eval()</code> 和 <code>no_grad()</code>。比较相同输入下的形状和数值，CPU 实测最大绝对差为 0。</p>
+<h2>本机练习与验收</h2>
+<ol><li>在 PyTorch 2.x 的本机环境运行 <code>python lesson.py</code>，或重启 Jupyter 内核并运行全部单元。使用种子 35 和合成输入。</li>
+<li>查看 <code>named_parameters()</code> 与保存的键。预测把中心化的 <code>keepdim</code> 改成 False 后会出现什么问题，再试一次并还原。</li>
+<li>查看生成的 <code>lesson035_output/model_state.pt</code>。把恢复模型的输出宽度从 2 改成 1，观察严格载入的形状错误，再还原并检查预测差。</li></ol>
+<p>重跑会更新同名模型文件。CPU 为基线，本机可用时可传 <code>--device cuda</code> 或 <code>--device mps</code>，或者改 Notebook 最后一个单元的设备。实际执行范围见<a href="validation.json">验证记录</a>。</p>
+<p>下一节 036 在本机选择设备、查张量位置，并复习模型构建与保存。</p>
+<h2>教材、源码与课程</h2><ul>
+<li><a href="https://d2l.ai/chapter_builders-guide/custom-layer.html">D2L 自定义层</a>与<a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_builders-guide/custom-layer.md">固定版 §6.5 官方源码</a>。教材示例通过中心化讲无参数层，本课按样本而非整批取均值，并用自编仿射层练习参数登记。</li>
+<li><a href="https://d2l.ai/chapter_builders-guide/read-write.html">D2L 文件读写</a>与<a href="https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/chapter_builders-guide/read-write.md">固定版 §6.6 官方源码</a>。沿用 state_dict 保存方式，增加 CPU 映射和重载预测验收。</li>
+<li><a href="https://courses.d2l.ai/berkeley-stat-157/syllabus.html#layers-parameters-gpus">Berkeley STAT 157（2019 春）课表</a>。对应 2 月 21 日 Layers, Parameters, GPUs 单元的 Custom Layers 和 File I/O。</li>
+<li><a href="https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html">PyTorch 保存与载入模型</a>。核对 state_dict、设备映射和推理模式。</li>
+</ul><p>实验与习题自编。上游资料与许可见<a href="../../docs/source-notices.md">来源说明</a>。</p></main></body></html>

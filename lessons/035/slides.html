@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>035 · 六页课件</title><style>body{font-family:system-ui,sans-serif;color:#172b37;background:#f5f4ef;line-height:1.75;margin:0}main{max-width:920px;margin:auto;padding:36px 24px}h1,h2{line-height:1.3;color:#125553}h1{font-size:2.2rem}h2{margin-top:2rem}pre{background:#152d36;color:#f3f7f6;padding:18px;overflow:auto;font-size:14px;line-height:1.6}code{font-family:monospace}a{color:#086b73}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #b6c8c5;text-align:left;padding:9px}.callout{border-left:5px solid #d3993a;padding:12px 20px;background:#fff}nav{display:flex;gap:16px;flex-wrap:wrap}section.slide{box-sizing:border-box;min-height:650px;background:white;border-top:8px solid #125553;margin:28px 0;padding:36px;box-shadow:0 5px 20px #172b3710}.flow{font-size:1.35rem;background:#e8f3ef;padding:20px}footer{margin-top:32px;font-size:.85rem}@media print{@page{size:A4 landscape;margin:12mm}body{background:white}main{max-width:none;padding:0}nav{display:none}section.slide{break-after:page;height:180mm;min-height:0;margin:0;box-shadow:none;padding:15px 25px}section.slide:last-of-type{break-after:auto}pre{white-space:pre-wrap;color:black;background:#eee;font-size:11px}a{color:inherit}footer{font-size:10px}}</style></head><body><main><nav aria-label="本节资料"><a href="notes.html">笔记</a><a href="slides.html">课件</a><a href="homework.txt">作业</a><a href="answers.html">答案</a></nav><section class="slide"><p>第 035 节 · 1/6</p><h1>自定义层与预测复现</h1><p>阅读 10 分钟 · 代码 20 分钟 · 作业及核对 10 分钟</p><ol><li>实现逐行中心化。</li><li>显式登记权重和偏置。</li><li>用同一批输入核对重载预测。</li></ol><p>本机 CPU 和四行合成数据即可完成。</p></section><section class="slide"><p>第 035 节 · 2/6</p><h1>沿最后一轴中心化</h1><div class="flow" aria-label="自定义层的张量形状">
+X (4,3) → 每行均值 (4,1) → 广播相减得到 X′ (4,3)<br>
+X′ (4,3) @ Wᵀ (3,2) + b (2,) → Y (4,2)
+</div><pre>class RowCenter(nn.Module):
+    def forward(self, x):
+        return x - x.mean(dim=-1, keepdim=True)</pre><p>保留均值的列轴，广播时每行减自己的均值。</p></section><section class="slide"><p>第 035 节 · 3/6</p><h1>参数登记决定哪些值会训练</h1><table><thead><tr><th>模块</th><th>保存键</th><th>形状</th></tr></thead><tbody>
+<tr><td>RowCenter</td><td>无</td><td>输入和输出均为 (4,3)</td></tr>
+<tr><td>Affine 权重</td><td><code>1.weight</code></td><td>(2,3)</td></tr>
+<tr><td>Affine 偏置</td><td><code>1.bias</code></td><td>(2,)</td></tr>
+</tbody></table><p>仿射层登记八个参数元素。用 named_parameters() 查看名称。</p></section><section class="slide"><p>第 035 节 · 4/6</p><h1>把 state_dict 装入同结构新模型</h1><pre>torch.save(model.state_dict(), path)
+
+restored = make_model()
+state = torch.load(path, map_location=&quot;cpu&quot;, weights_only=True)
+restored.load_state_dict(state, strict=True)
+restored.to(x.device).eval()
+with torch.no_grad():
+    torch.testing.assert_close(restored(x), prediction,
+                               rtol=1e-5, atol=1e-6)</pre><p>用相同输入和容差比较。CPU 实测最大绝对差为 0。</p></section><section class="slide"><p>第 035 节 · 5/6</p><h1>沿两条线检查恢复结果</h1><div class='flow'>原模型 → 权重字典 → 本机文件 → 新模型<br>相同输入 → 原模型预测与新模型预测 → 核对形状和误差</div><p>键或形状异常先检查模型结构，再检查加载的文件。前向检查同时使用 eval 和 no_grad。</p></section><section class="slide"><p>第 035 节 · 6/6</p><h1>本机作业与核对</h1><ol><li>写一个逐行中心化层和一个可训练标量缩放层。</li><li>原缩放值为 2，恢复模型初始值为 0。</li><li>保存、载入，再验证两行输出。</li></ol><p>下一节 036 学习设备位置检查并做模型构建复习。</p></section></main></body></html>

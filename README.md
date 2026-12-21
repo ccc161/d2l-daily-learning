@@ -19,8 +19,10 @@
 
 ## 当前状态
 
-ChatGPT Work 云端已交付至第 034/136 节。已推送 34 节，已确认完成 0 节。下一节为 035。执行与打印范围见 [第 034 节验证记录](lessons/034/validation.json)。
+ChatGPT Work 云端已交付至第 035/136 节。已推送 35 节，已确认完成 0 节。下一节为 036。执行与打印范围见 [第 035 节验证记录](lessons/035/validation.json)。
 
+- [第 035 节笔记](lessons/035/notes.html)
+- [第 035 节六页课件](lessons/035/slides.html)
 - [第 034 节笔记](lessons/034/notes.html)
 - [第 034 节六页课件](lessons/034/slides.html)
 - [第 033 节笔记](lessons/033/notes.html)

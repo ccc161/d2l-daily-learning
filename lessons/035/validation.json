@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-22",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "device": "CPU",
+  "dtype": "float32",
+  "script": "Executed in an isolated directory with only lesson.py.",
+  "notebook": "Schema validated. Executed all cells in a fresh in-process IPython kernel in an isolated directory. Console output and saved tensor values exactly matched the script.",
+  "answer": "Executed the independent answer extracted from HTML. Reference outputs [[-2, 2], [2, -2]] verified.",
+  "checks": [
+    "RowCenter keeps input shape and outputs per-row zero means.",
+    "Affine registers two parameters. Gradients exist and MSE decreases.",
+    "Prediction shape is (4,2). Reload uses identical input and a new instance.",
+    "Maximum absolute CPU prediction difference before and after loading is zero.",
+    "Six numbered print slides. Text bounds and package-local links checked."
+  ],
+  "html_print_pages": {
+    "notes": 4,
+    "answers": 2,
+    "slides": 6
+  },
+  "scope": "Synthetic data. CPU verified. CUDA, MPS and browser-based Jupyter not run."
+}
